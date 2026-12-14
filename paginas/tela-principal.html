@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QueQuiz</title>
+<meta name="theme-color" content="#6553c9">
+<meta name="description" content="Estude para concursos lendo e respondendo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QueQuiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fundo:#f6f5fd;      /* fundo da página em telas grandes */
+  --tela:#ffffff;
+  --roxo:#6553c9;       /* cor principal: botões, barras, aba ativa */
+  --roxo-escuro:#4f3fb0;
+  --lavanda:#ecebfb;    /* card de destaque */
+  --linha:#dddaf3;      /* bordas dos cards */
+  --texto:#23224a;
+  --suave:#6b6a86;
+  --ok:#2f9e6e; --okbg:#e3f5ec;
+  --raio:16px;
+  --erro:#c8364a; --errobg:#fde8eb;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--tela);font:16px/1.45 Inter,system-ui,sans-serif;color:var(--texto);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
+
+/* mobile first: no celular o app ocupa a tela toda; telas maiores no fim de extra.css */
+.app{min-height:100%;background:var(--tela);position:relative}
+main{padding:18px 22px 110px}
+
+/* seletor de matéria (topo de todas as abas) */
+.materia{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--lavanda);color:var(--roxo);font-size:14px;font-weight:600;border-radius:99px;padding:8px 14px;min-height:40px}
+.materia span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.materia svg{flex:none}
+
+/* títulos */
+.titulo{margin-top:20px}
+.titulo h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.titulo p{color:var(--suave);margin-top:4px}
+
+/* card de destaque */
+.atual{background:var(--lavanda);border-radius:20px;padding:20px;margin-top:22px}
+.rotulo{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.ilustra{display:block;margin:10px auto 6px;width:210px;max-width:80%;height:auto}
+.atual h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:8px}
+.barra{height:8px;border-radius:99px;background:#dcd9f6;margin:12px 0 8px;overflow:hidden}
+.barra b{display:block;height:100%;background:var(--roxo);border-radius:99px}
+.info{font-size:14px;color:var(--suave)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:99px;background:var(--roxo);color:#fff;font-weight:600;margin-top:16px}
+.btn:hover{background:var(--roxo-escuro)}
+
+/* as 4 etapas do método */
+.etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.etapas div{background:var(--tela);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--suave)}
+.etapas b{display:block;color:var(--roxo);font-size:13px}
+
+/* listas */
+.secao{margin:28px 0 4px}
+.secao h3{font-size:20px;font-weight:700}
+.secao small{display:block;color:var(--suave);font-size:14px;margin-top:2px}
+.parte{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:18px 0 8px}
+.lista{list-style:none;padding:0;display:grid;gap:10px}
+.secao + .lista{margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;background:var(--tela);min-height:72px}
+.item:hover{border-color:#c3bdf0}
+.item .txt{flex:1}
+.item b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.item .sub{font-size:13px;color:var(--suave)}
+.item .mini{height:5px;border-radius:99px;background:#e9e7f8;margin-top:8px;overflow:hidden}
+.item .mini i{display:block;height:100%;background:var(--roxo)}
+.item .selo{display:inline-flex;align-items:center;gap:6px;background:var(--okbg);color:var(--ok);font-size:13px;font-weight:600;border-radius:99px;padding:5px 10px;flex:none}
+.item .pill{flex:none;background:var(--roxo);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:7px 14px}
+.seta{flex:none;color:var(--roxo)}
+.anel{flex:none}
+
+/* filtros */
+.filtros{display:flex;gap:8px;overflow-x:auto;margin:18px -22px 0;padding:0 22px 4px;scrollbar-width:none}
+.filtros button{flex:none;border:1px solid var(--linha);border-radius:99px;padding:7px 14px;font-size:14px;min-height:38px}
+.filtros button[aria-pressed=true]{background:var(--roxo);border-color:var(--roxo);color:#fff}
+
+/* desempenho */
+.grande{display:grid;place-items:center;margin-top:22px}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;background:#f7f6fd;border-radius:var(--raio);padding:14px 8px;text-align:center}
+.numeros small{display:block;font-size:12px;color:var(--suave)}
+.numeros b{font-size:18px}
+.barras{display:grid;gap:12px;margin-top:12px}
+.barras .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.barras .l span{color:var(--suave)}
+.barras .t{height:8px;border-radius:99px;background:#e9e7f8;overflow:hidden}
+.barras .t i{display:block;height:100%;background:var(--roxo);border-radius:99px}
+
+/* folha de escolher matéria */
+.veu{position:fixed;inset:0;background:rgba(35,34,74,.35);display:none;z-index:10}
+.veu.on{display:block}
+.folha{position:fixed;left:0;right:0;bottom:0;margin:0 auto;background:var(--tela);border-radius:22px 22px 0 0;padding:10px 22px calc(24px + env(safe-area-inset-bottom));z-index:11;transform:translateY(110%);transition:transform .25s}
+.folha.on{transform:none}
+.folha .puxador{width:40px;height:5px;border-radius:99px;background:var(--linha);margin:0 auto 14px}
+.folha h3{font-size:20px;margin-bottom:12px}
+.item.sel{border:2px solid var(--roxo);background:#f7f6fd}
+.item.add{border-style:dashed;color:var(--roxo);justify-content:center;min-height:56px;font-weight:600}
+
+/* barra de navegação */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--tela);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--suave);min-height:52px;padding-top:4px;position:relative;text-align:center;line-height:1.2}
+nav button[aria-current=page]{color:var(--roxo);font-weight:600}
+nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--roxo);position:absolute;bottom:-4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- itens sem conteúdo ---- */
+.item.vazio{background:#f7f6fd;cursor:default}
+.item.vazio b{color:#6f6e8c}
+.breve{flex:none;font-size:12px;font-weight:600;color:var(--suave);background:#ecebf4;border-radius:99px;padding:4px 10px}
+
+/* ---- cabeçalho de sub-tela (leitura, quiz) ---- */
+.subtopo{display:flex;align-items:center;gap:10px;margin:-4px 0 6px}
+.voltar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;margin-left:-10px}
+.voltar:hover{background:var(--lavanda)}
+.subtopo .t{flex:1;text-align:center;font-weight:600;font-size:15px;margin-right:34px}
+.subtopo .pts{font-size:13px;color:var(--roxo);font-weight:600;margin-right:0}
+
+/* ---- leitura ---- */
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-top:10px}
+.leitura h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px}
+.bloco{padding:22px 0;border-bottom:1px solid var(--linha)}
+.bloco:last-of-type{border-bottom:0}
+.bloco h2{font-size:19px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.bloco h2 small{font-size:13px;color:var(--roxo);font-weight:700;flex:none}
+.bloco p{margin:0 0 12px;font-size:17px;line-height:1.6;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.lido{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--suave);border:1.5px solid var(--linha);border-radius:99px;padding:6px 14px 6px 10px;min-height:36px;margin-top:2px;transition:background .2s,color .2s,border-color .2s}
+.lido .circ{width:16px;height:16px;border-radius:50%;border:2px solid #b9b6d6;display:inline-block}
+.lido:hover{border-color:var(--roxo);color:var(--roxo)}
+.lido.on{color:var(--ok);background:var(--okbg);border-color:transparent}
+.lido.on:hover{color:var(--ok)}
+.lido.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.lido.pop svg{animation:gira .5s ease-out}
+.lido.pop::after{content:"";position:absolute}
+@keyframes pop{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes gira{from{transform:rotate(-120deg) scale(.4)}to{transform:none}}
+.lertopo{position:sticky;top:0;z-index:4;background:var(--tela);margin:-18px -22px 0;padding:14px 22px 10px;border-bottom:1px solid var(--linha)}
+.lertopo .subtopo{margin:0}
+.lerbarra{display:flex;align-items:center;gap:10px;margin-top:4px}
+.lerbarra .qbarra{flex:1;margin:0}
+.lerbarra span{font-size:12px;color:var(--suave);font-weight:600;flex:none}
+.lertopo + .leitura .cap{margin-top:16px}
+
+/* ---- questão ---- */
+.qbarra{height:6px;border-radius:99px;background:#e9e7f8;overflow:hidden;margin-bottom:22px}
+.qbarra b{display:block;height:100%;background:var(--roxo);transition:width .3s}
+.qtag{display:inline-block;font-size:12px;font-weight:600;color:var(--roxo);background:var(--lavanda);border-radius:99px;padding:4px 10px}
+.enun{font-size:19px;font-weight:600;line-height:1.35;margin:12px 0 18px}
+.enun input{font:inherit;font-weight:600;width:150px;max-width:100%;border:0;border-bottom:2px dashed var(--roxo);background:transparent;color:var(--roxo);padding:0 4px;text-align:center}
+.lac{display:inline-block;min-width:90px;border-bottom:2px dashed var(--roxo);color:var(--roxo);text-align:center;padding:0 6px}
+.opcoes{display:grid;gap:10px}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--linha);border-radius:14px;padding:13px 14px;min-height:52px;background:var(--tela);font-size:16px}
+.op .k{flex:none;font-weight:700;color:var(--suave);width:22px}
+.op:hover:not(:disabled){border-color:var(--roxo)}
+.op:disabled{cursor:default}
+.op.certa{border-color:var(--ok);background:var(--okbg)}
+.op.errada{border-color:var(--erro);background:var(--errobg)}
+.ce{grid-template-columns:1fr 1fr}
+.ce .op{flex-direction:column;justify-content:center;min-height:104px;font-weight:600;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .op{width:auto;border-radius:99px;min-height:44px;padding:8px 16px}
+.fb{margin-top:18px;border-radius:14px;padding:14px 16px}
+.fb.ok{background:var(--okbg)}
+.fb.no{background:var(--errobg)}
+.fb h3{font-size:16px;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)}
+.fb.no h3{color:var(--erro)}
+.fb p{font-size:15px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.fonte{text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin-top:10px;font-size:14px;color:var(--suave);border-left:3px solid var(--linha);padding-left:10px}
+.fonte b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.fixo{position:sticky;bottom:0;background:linear-gradient(transparent,var(--tela) 30%);padding:18px 0 6px}
+.btn.ghost{background:transparent;color:var(--roxo);border:1.5px solid var(--roxo)}
+.btn.ghost:hover{background:var(--lavanda)}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* ---- resultado ---- */
+.res{text-align:center;padding-top:10px}
+.res h1{font-size:24px;margin-bottom:16px}
+.res .frase{font-weight:600;margin-top:10px}
+
+/* ---- vazio / aviso ---- */
+.vaziobox{background:#f7f6fd;border-radius:var(--raio);padding:22px;text-align:center;color:var(--suave);margin-top:22px}
+.vaziobox b{display:block;color:var(--texto);font-size:17px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--texto);color:#fff;font-size:14px;border-radius:12px;padding:12px 16px;max-width:min(380px,90vw);text-align:center;transition:.25s;z-index:20;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.zerar{display:block;margin:28px auto 0;color:var(--suave);font-size:14px;text-decoration:underline;min-height:44px}
+.app.foco nav{display:none}
+.app.foco main{padding-bottom:30px}
+
+.navmod{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.navmod .btn{margin-top:0;white-space:nowrap}
+
+/* ---- código ---- */
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--lavanda);color:var(--roxo-escuro);border-radius:6px;padding:.1em .38em;white-space:nowrap;font-weight:500}
+.codigo{margin:4px 0 14px;background:#1e1b3a;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(35,30,90,.18)}
+.codigo figcaption{display:flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a9a3e6;padding:9px 14px;background:#27234a}
+.codigo figcaption::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff7a90;box-shadow:13px 0 0 #ffd36a,26px 0 0 #5fd39a;margin-right:34px}
+.codigo pre{margin:0;padding:14px 16px;overflow-x:auto;text-align:left}
+.codigo pre code{background:none;color:#ece9ff;padding:0;font-size:14px;line-height:1.65;white-space:pre;font-weight:400;border-radius:0}
+.c-kw{color:#b9a6ff;font-weight:600}.c-str{color:#9be7b3}.c-num{color:#ffc27a}.c-com{color:#8a86b0;font-style:italic}
+.enun code{font-size:.85em}
+.enun + .codigo{margin-top:-6px;margin-bottom:18px}
+.op code{white-space:normal}
+
+/* ---- marcar tudo / por módulo ---- */
+.todos{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;font-weight:600;color:var(--roxo);border:1.5px solid var(--linha);border-radius:99px;padding:6px 12px;min-height:36px;background:var(--tela);white-space:nowrap}
+.todos:hover{border-color:var(--roxo)}
+.todos.on{background:var(--okbg);color:var(--ok);border-color:transparent}
+
+.linhatit{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.linhatit .todos{margin-top:6px}
+.lista li{position:relative}
+.espaco{width:36px;flex:none}
+.tog{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ok)}
+.tog:hover{background:var(--lavanda)}
+.tog svg{width:24px;height:24px}
+.tog .circ{width:22px;height:22px;border-radius:50%;border:2px solid #b9b6d6;display:block}
+.tog:hover .circ{border-color:var(--roxo)}
+
+/* ---- sessão dinâmica ---- */
+.qtag.leia{background:var(--roxo);color:#fff}
+.bloco.sessao{border:0;padding-top:10px}
+.bloco.sessao h2{font-size:22px}
+.qrot{font-size:13px;font-weight:600;color:var(--suave);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.qrot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--roxo)}
+.qrot.chance{color:#b4580e}.qrot.chance::before{background:#f0a040}
+.aviso-chance{margin-top:10px;font-size:14px;font-weight:600;color:#b4580e}
+.revintro{text-align:center;padding:60px 10px 20px}
+.revicone{width:72px;height:72px;border-radius:22px;background:var(--lavanda);display:grid;place-items:center;margin:0 auto 18px}
+.revintro h1{font-size:26px;margin-bottom:8px}
+.revintro p{color:var(--suave)}
+.reforco{margin-top:16px;text-align:left;background:#fff6ea;border-radius:var(--raio);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.reforco b{width:100%;font-size:14px;color:#b4580e}
+.reforco span{font-size:13px;background:#fff;border:1px solid #f3d9b5;border-radius:99px;padding:4px 10px}
+
+.tog.pop{animation:popt .45s cubic-bezier(.2,1.6,.4,1)}
+.tog.pop svg{animation:gira .45s ease-out}
+@keyframes popt{0%{transform:translateY(-50%) scale(.6)}60%{transform:translateY(-50%) scale(1.15)}100%{transform:translateY(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tog.pop,.tog.pop svg{animation:none}}
+
+/* card "instalar o app" (página inicial) */
+.instalar{display:grid;grid-template-columns:48px 1fr;gap:12px 14px;align-items:center;border:1px solid var(--linha);border-radius:20px;padding:16px;margin-top:18px;background:linear-gradient(135deg,#fff,#f6f5fd)}
+.instalar img{border-radius:12px}
+.instalar .txt b{display:block;font-size:16px}
+.instalar .txt span{font-size:14px;color:var(--suave)}
+.instalar .acoes{grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.instalar .btn{margin-top:0;min-height:44px}
+.instalar .fechar{color:var(--suave);font-size:14px;font-weight:600;padding:10px 14px;min-height:44px;border-radius:99px}
+.instalar .fechar:hover{background:var(--lavanda)}
+.nota{background:#fff6e0;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px;color:#6b4e00}
+.passos{padding-left:22px;display:grid;gap:12px;margin:4px 0 6px}
+.passos .ic{display:inline-grid;place-items:center;vertical-align:-4px;color:var(--roxo)}
+@media (min-width:768px){.instalar{grid-template-columns:48px 1fr auto}.instalar .acoes{grid-column:auto}}
+
+/* ===================== RESPONSIVO (mobile first) =====================
+   até 767px: celular (padrão acima)
+   768px+   : tablet, barra de navegação vira trilho na lateral
+   1100px+  : computador, barra lateral com marca e rótulos ao lado      */
+.marca{display:none}
+@media (min-width:768px){
+  body{background:var(--fundo)}
+  .app{padding-left:96px;background:transparent}
+  main{max-width:860px;margin:0 auto;padding:32px 40px 56px;min-height:100vh;background:var(--tela)}
+  nav{top:0;bottom:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:6px;padding:24px 10px;border-top:0;border-right:1px solid var(--linha)}
+  nav button{min-height:64px;justify-content:center;padding:6px 2px;border-radius:14px}
+  nav button:hover{background:#f4f3fc}
+  nav button[aria-current=page]{background:var(--lavanda)}
+  nav button[aria-current=page]::after{display:none}
+  .app.foco{padding-left:0}
+  .app.foco main{max-width:720px}
+  /* listas de módulos em duas colunas */
+  main .lista{grid-template-columns:1fr 1fr}
+  main .lista .item{height:100%}
+  .titulo h1{font-size:32px}
+  /* card do módulo atual: ilustração à esquerda */
+  .atual{display:grid;grid-template-columns:220px 1fr;column-gap:28px;padding:26px 28px}
+  .atual > *{grid-column:2}
+  .atual .ilustra{grid-column:1;grid-row:1 / span 7;align-self:center;width:100%;max-width:none;margin:0}
+  .atual .btn{max-width:340px}
+  /* leitura e perguntas: coluna de leitura confortável */
+  .leitura,.bloco,#qcorpo,#qfb,.res{max-width:680px;margin-left:auto;margin-right:auto}
+  .lertopo{margin:-32px -40px 0;padding:16px 40px 12px}
+  .filtros{margin:18px -40px 0;padding:0 40px 4px}
+  .fixo{max-width:680px;margin-left:auto;margin-right:auto}
+  /* escolher matéria: vira janela central */
+  .folha{top:50%;bottom:auto;left:50%;right:auto;width:min(480px,90vw);border-radius:22px;padding:22px 26px 26px;transform:translate(-50%,-40%);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s}
+  .folha.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .folha .puxador{display:none}
+  .toast{bottom:32px;margin-left:48px}
+}
+@media (min-width:1100px){
+  .app{padding-left:232px}
+  nav{width:232px;padding:24px 16px;gap:4px}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--texto);padding:4px 12px 22px;letter-spacing:-.01em}
+  .marca i{font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--roxo);color:#fff;display:grid;place-items:center;font-size:18px}
+  nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:15px}
+  main{max-width:960px;padding:40px 56px 64px}
+  .lertopo{margin:-40px -56px 0;padding:18px 56px 12px}
+  .filtros{margin:18px -56px 0;padding:0 56px 4px}
+  .toast{margin-left:116px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="pagina"></main>
+  <nav aria-label="Navegação principal" id="nav">
+    <div class="marca" aria-hidden="true"><i>Q</i>QueQuiz</div>
+    <button data-aba="dinamico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Dinâmico</button>
+    <button data-aba="materia"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2.5-1.5-5.5-2-9-1.5v14c3.5-.5 6.5 0 9 1.5 2.5-1.5 5.5-2 9-1.5v-14c-3.5-.5-6.5 0-9 1.5zM12 6v14"/></svg>Matéria</button>
+    <button data-aba="quizzes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="13" height="16" rx="2"/><path d="M7 21h12V7"/><path d="M8.5 8.5a2 2 0 1 1 2.5 1.9V12M10.5 14.5v.01"/></svg>Quizzes</button>
+    <button data-aba="desempenho"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M4 16l5-5 4 3 7-7M15 7h5v5"/></svg>Desempenho</button>
+  </nav>
+</div>
+<div class="veu" id="veu"></div>
+<div class="folha" id="folha" role="dialog" aria-modal="true" aria-label="Escolher matéria"></div>
+
+<script>
+/* =====================================================================
+   CONTEÚDO (dados). Tudo que é matéria fica aqui; o motor fica abaixo.
+   Formato de cada matéria:
+   { id, titulo, modulos: [ { titulo, parte?, blocos: [
+       { id, titulo, texto: [parágrafos curtos, até 3; pode ter { codigo: "..." } entre eles],
+         Use `crases` para código dentro do texto (vira fonte de código).
+         conceitos: [ { id, nome, fonte: "frase exata do texto",
+                        questoes: [ {tipo:"ce", enunciado, resposta:"C"|"E", explicacao}
+                                  | {tipo:"multipla", enunciado, opcoes:[...], resposta: índice, explicacao}
+                                  | {tipo:"lacuna", enunciado com ___, aceitas:[...], opcoes?:[...], explicacao} ] } ] } ] } ] }
+   Toda questão pode ter "codigo" (trecho exibido em bloco) e "fonte" própria; se não tiver, usa a fonte do conceito.
+   Módulo sem blocos aparece como "conteúdo em breve".
+   ===================================================================== */
+const MATERIAS = [
+{
+  id: "alg",
+  titulo: "Algoritmos e Estruturas de Dados I",
+  fonte: "Castilho, Silva e Weingaertner, UFPR, 2020",
+  modulos: [
+  /* ------------------------------------------------ MÓDULO 1 */
+  { parte: "Parte I · Algoritmos", titulo: "Introdução", blocos: [
+    { id: "b1", titulo: "Um livro sobre algoritmos", texto: [
+      "Este livro trata de algoritmos, e não de uma linguagem de programação. O Pascal aparece só o necessário para praticar os algoritmos estudados.",
+      "O conteúdo tem duas partes. A primeira traz os princípios para construir algoritmos elementares. A segunda apresenta estruturas de dados básicas: vetores, matrizes e registros.",
+      "Os autores insistem num ponto: aprender a programar exige programar. É como andar de bicicleta, ninguém aprende só assistindo a vídeos."],
+      conceitos: [
+      { id: "c1", nome: "Foco em algoritmos", fonte: "Este livro trata de algoritmos, e não de uma linguagem de programação.", questoes: [
+        { tipo: "ce", enunciado: "O objetivo principal do livro é ensinar a linguagem Pascal em detalhes.", resposta: "E", explicacao: "O foco é algoritmos. O Pascal é só uma ferramenta para praticar." },
+        { tipo: "multipla", enunciado: "Qual é o papel do Pascal no livro?", opcoes: ["É o assunto principal", "É usado só o necessário para praticar os algoritmos", "Não aparece no livro", "Substitui os algoritmos"], resposta: 1, explicacao: "A linguagem serve de apoio para praticar; o conteúdo central são os algoritmos." }]},
+      { id: "c2", nome: "As duas partes do livro", fonte: "A segunda apresenta estruturas de dados básicas: vetores, matrizes e registros.", questoes: [
+        { tipo: "ce", enunciado: "Vetores, matrizes e registros são estudados na segunda parte do livro.", resposta: "C", explicacao: "A segunda parte é a de estruturas de dados básicas." },
+        { tipo: "lacuna", enunciado: "A segunda parte do livro trata de estruturas de ___ básicas.", aceitas: ["dados"], opcoes: ["dados", "controle", "repetição"], explicacao: "Estruturas de dados: vetores, matrizes e registros." }]},
+      { id: "c3", nome: "Aprender programando", fonte: "Os autores insistem num ponto: aprender a programar exige programar.", questoes: [
+        { tipo: "ce", enunciado: "Segundo os autores, assistir a videoaulas é suficiente para aprender a programar.", resposta: "E", explicacao: "Para eles, só se aprende programando, como só se aprende a andar de bicicleta andando." },
+        { tipo: "lacuna", enunciado: "Aprender a programar exige ___.", aceitas: ["programar"], opcoes: ["programar", "decorar", "ler"], explicacao: "A prática é o centro do aprendizado." }]}
+    ]}
+  ]},
+  /* ------------------------------------------------ MÓDULO 2 */
+  { titulo: "Sobre problemas e soluções", blocos: [
+    { id: "b1", titulo: "Um problema, várias soluções", texto: [
+      "Na primeira aula de 2009, um professor perguntou aos calouros como saber quantos alunos estavam na sala. A turma encontrou sete formas diferentes de contar.",
+      "A lição é que não existe, em geral, uma única solução para um mesmo problema. Algumas soluções são melhores do que outras, sob algum critério.",
+      "A escolha da melhor depende de fatores como: a resposta precisa ser exata? Que conhecimento prévio ou equipamento a solução exige?"],
+      conceitos: [
+      { id: "c1", nome: "Mais de uma solução", fonte: "A lição é que não existe, em geral, uma única solução para um mesmo problema.", questoes: [
+        { tipo: "ce", enunciado: "Em geral, cada problema tem uma única solução correta.", resposta: "E", explicacao: "Em geral existem várias soluções, umas melhores que outras sob algum critério." },
+        { tipo: "ce", enunciado: "Uma solução pode ser melhor que outra dependendo do critério usado.", resposta: "C", explicacao: "Rapidez, exatidão ou custo são critérios que mudam qual solução é a melhor." }]},
+      { id: "c2", nome: "Critérios de escolha", fonte: "A escolha da melhor depende de fatores como: a resposta precisa ser exata? Que conhecimento prévio ou equipamento a solução exige?", questoes: [
+        { tipo: "multipla", enunciado: "Qual destes NÃO foi citado como fator para escolher a melhor solução?", opcoes: ["Se a resposta precisa ser exata", "O conhecimento prévio exigido", "O equipamento necessário", "A cor da sala de aula"], resposta: 3, explicacao: "Exatidão, conhecimento prévio e equipamento são os critérios citados." },
+        { tipo: "lacuna", enunciado: "Um dos critérios é saber se a resposta precisa ser ___.", aceitas: ["exata"], opcoes: ["exata", "longa", "bonita"], explicacao: "Em alguns casos uma estimativa basta; em outros, precisa ser exata." }]}
+    ]},
+    { id: "b2", titulo: "Problema e instância", texto: [
+      "Problema e instância de problema são conceitos diferentes. O problema era contar os elementos de um conjunto. Contar as pessoas daquela sala, naquele dia, é uma instância dele.",
+      "Da mesma forma, somar 2 mais 2 é uma instância do problema de somar dois números.",
+      "Na computação interessa estudar o problema, e não só resolver instâncias. Saber que 2 + 2 = 4 não interessa; interessa saber como se obtém a soma de dois números."],
+      conceitos: [
+      { id: "c3", nome: "Problema x instância", fonte: "Da mesma forma, somar 2 mais 2 é uma instância do problema de somar dois números.", questoes: [
+        { tipo: "ce", enunciado: "Contar o público de um estádio num dia de jogo é uma instância do problema de contar os elementos de um conjunto.", resposta: "C", explicacao: "É um caso específico do problema geral de contar." },
+        { tipo: "multipla", enunciado: "\"Somar 2 mais 2\" é:", opcoes: ["Um problema", "Uma instância do problema de somar dois números", "Um algoritmo", "Um programa"], resposta: 1, explicacao: "É um caso concreto (instância) do problema geral de somar." },
+        { tipo: "ce", enunciado: "Problema e instância de problema são sinônimos.", resposta: "E", explicacao: "São conceitos diferentes: a instância é um caso específico do problema." }]},
+      { id: "c4", nome: "Foco no problema", fonte: "Na computação interessa estudar o problema, e não só resolver instâncias.", questoes: [
+        { tipo: "ce", enunciado: "Na computação, o interesse principal é resolver instâncias isoladas, como saber que 2 + 2 = 4.", resposta: "E", explicacao: "O interesse é o processo geral, que resolve qualquer instância." },
+        { tipo: "lacuna", enunciado: "Na computação interessa estudar o ___, e não só resolver instâncias.", aceitas: ["problema"], opcoes: ["problema", "resultado", "computador"], explicacao: "Estudar o problema leva a soluções que valem para todas as instâncias." }]}
+    ]},
+    { id: "b3", titulo: "Soluções exatas e estimadas", texto: [
+      "Contar um por um é simples e exato, mas fica lento e sujeito a erros quando há muita gente.",
+      "Contar as carteiras vazias e subtrair do total também é exato, mas exige conhecer antes o número total de carteiras. Funciona melhor quanto mais cheia estiver a sala.",
+      "Estimar pela área do local vezes pessoas por metro quadrado serve para um comício, mas não é exato."],
+      conceitos: [
+      { id: "c5", nome: "Contar um por um", fonte: "Contar um por um é simples e exato, mas fica lento e sujeito a erros quando há muita gente.", questoes: [
+        { tipo: "ce", enunciado: "Contar um por um é uma boa solução para salas pequenas, mas fica lenta e sujeita a erros com muita gente.", resposta: "C", explicacao: "É simples e exata, mas não escala bem." },
+        { tipo: "multipla", enunciado: "Qual é o ponto fraco de contar um por um?", opcoes: ["Não dá resultado exato", "Fica lento e sujeito a erros com muita gente", "Exige roletas", "Exige saber o total de carteiras"], resposta: 1, explicacao: "Com muita gente, demora e aumenta a chance de errar a conta." }]},
+      { id: "c6", nome: "Carteiras vazias", fonte: "Contar as carteiras vazias e subtrair do total também é exato, mas exige conhecer antes o número total de carteiras.", questoes: [
+        { tipo: "multipla", enunciado: "O que a solução das carteiras vazias exige?", opcoes: ["Roletas na porta", "Saber antes o total de carteiras", "Alunos organizados em filas", "Uma estimativa por metro quadrado"], resposta: 1, explicacao: "Sem o total de carteiras não dá para subtrair." },
+        { tipo: "ce", enunciado: "Contar carteiras vazias funciona melhor quando a sala está quase vazia.", fonte: "Funciona melhor quanto mais cheia estiver a sala.", resposta: "E", explicacao: "É melhor com a sala cheia, pois há menos carteiras vazias para contar." }]},
+      { id: "c7", nome: "Estimativa", fonte: "Estimar pela área do local vezes pessoas por metro quadrado serve para um comício, mas não é exato.", questoes: [
+        { tipo: "ce", enunciado: "A estimativa pela área do local dá o número exato de presentes.", resposta: "E", explicacao: "É uma estimativa: boa para comícios, mas imprecisa." },
+        { tipo: "lacuna", enunciado: "Estimar pela área do local serve para um comício, mas não é ___.", aceitas: ["exato", "exata"], opcoes: ["exato", "rápido", "simples"], explicacao: "A chance de acertar o número exato é baixa." }]}
+    ]},
+    { id: "b4", titulo: "Dividindo o trabalho", texto: [
+      "Na sexta solução, o primeiro de cada fila conta a própria fila e depois somam-se os resultados. É a versão em paralelo da contagem um por um: exata e escalável.",
+      "Na sétima, todos começam com o número 1 e formam pares. Em cada par, um soma os números e fica de pé; o outro senta. Repete-se até restar uma pessoa de pé.",
+      "Como metade senta a cada rodada, o tempo é proporcional ao logaritmo do total. Mil pessoas terminam em 10 passos; um milhão, em 20."],
+      conceitos: [
+      { id: "c8", nome: "Contagem em paralelo", fonte: "É a versão em paralelo da contagem um por um: exata e escalável.", questoes: [
+        { tipo: "ce", enunciado: "A contagem por filas é a versão em paralelo da contagem um por um.", resposta: "C", explicacao: "Cada primeiro de fila conta ao mesmo tempo; depois soma-se tudo." },
+        { tipo: "multipla", enunciado: "Na contagem por filas, quem conta cada fila?", fonte: "Na sexta solução, o primeiro de cada fila conta a própria fila e depois somam-se os resultados.", opcoes: ["O professor", "O primeiro aluno de cada fila", "Uma roleta", "O último aluno da sala"], resposta: 1, explicacao: "O primeiro de cada fila conta a sua, incluindo a si mesmo." }]},
+      { id: "c9", nome: "Contagem em pares (logaritmo)", fonte: "Mil pessoas terminam em 10 passos; um milhão, em 20.", questoes: [
+        { tipo: "multipla", enunciado: "Na contagem em pares, quantos passos levam mais ou menos um milhão de pessoas?", opcoes: ["20", "1.000", "500.000", "1.000.000"], resposta: 0, explicacao: "Como metade senta a cada rodada, o tempo cresce com o logaritmo: cerca de 20 passos." },
+        { tipo: "ce", enunciado: "Na contagem em pares, o tempo cresce na mesma proporção que o número de pessoas.", fonte: "Como metade senta a cada rodada, o tempo é proporcional ao logaritmo do total.", resposta: "E", explicacao: "Cresce com o logaritmo: dobrar o público acrescenta só uma rodada." },
+        { tipo: "lacuna", enunciado: "O tempo da contagem em pares é proporcional ao ___ do total de pessoas.", fonte: "Como metade senta a cada rodada, o tempo é proporcional ao logaritmo do total.", aceitas: ["logaritmo", "log"], opcoes: ["logaritmo", "quadrado", "dobro"], explicacao: "A cada rodada a quantidade de pessoas em pé cai pela metade." }]}
+    ]}
+  ]},
+  /* ------------------------------------------------ MÓDULO 3 */
+  { titulo: "Sobre algoritmos e programas", blocos: [
+    { id: "b1", titulo: "O que é um algoritmo", texto: [
+      "Um algoritmo é uma sequência extremamente precisa de instruções que, executada por outra pessoa, produz o resultado esperado, isto é, a solução de um problema.",
+      "Registrar o algoritmo evita ter de redescobrir a solução depois e permite que outra pessoa a execute sem erros.",
+      "Uma receita de bolo é um bom exemplo: quem escreve a receita não é necessariamente quem faz o bolo."],
+      conceitos: [
+      { id: "c1", nome: "Definição de algoritmo", fonte: "Um algoritmo é uma sequência extremamente precisa de instruções que, executada por outra pessoa, produz o resultado esperado, isto é, a solução de um problema.", questoes: [
+        { tipo: "lacuna", enunciado: "Um algoritmo é uma sequência extremamente ___ de instruções.", aceitas: ["precisa"], opcoes: ["precisa", "longa", "livre"], explicacao: "Precisão é a palavra-chave: nada pode ficar ambíguo." },
+        { tipo: "ce", enunciado: "Um algoritmo é uma sequência de instruções que, executada por outra pessoa, produz a solução de um problema.", resposta: "C", explicacao: "É exatamente a definição do livro." },
+        { tipo: "multipla", enunciado: "Qual exemplo do dia a dia o livro usa para explicar algoritmo?", fonte: "Uma receita de bolo é um bom exemplo: quem escreve a receita não é necessariamente quem faz o bolo.", opcoes: ["Um mapa", "Uma receita de bolo", "Um dicionário", "Uma calculadora"], resposta: 1, explicacao: "A receita é escrita por um e executada por outro, como um algoritmo." }]},
+      { id: "c2", nome: "Por que registrar", fonte: "Registrar o algoritmo evita ter de redescobrir a solução depois e permite que outra pessoa a execute sem erros.", questoes: [
+        { tipo: "ce", enunciado: "Uma vantagem de registrar o algoritmo é permitir que outra pessoa execute a solução.", resposta: "C", explicacao: "O registro permite que outro execute, e evita redescobrir a solução." },
+        { tipo: "ce", enunciado: "O algoritmo precisa ser executado pela mesma pessoa que o escreveu.", fonte: "Uma receita de bolo é um bom exemplo: quem escreve a receita não é necessariamente quem faz o bolo.", resposta: "E", explicacao: "Como na receita, quem escreve não é necessariamente quem executa." }]}
+    ]},
+    { id: "b2", titulo: "O que a receita ensina", texto: [
+      "As instruções de uma receita são ordens no modo imperativo: bata isso, unte aquilo. Elas são sequenciais e seguem uma ordem.",
+      "Algumas instruções se repetem: enquanto houver ovos, junte mais uma gema.",
+      "Outras ficam implícitas, como quebrar os ovos antes de separar as gemas. Para um computador, isso é um problema: tudo o que está implícito precisa ser explicitado."],
+      conceitos: [
+      { id: "c3", nome: "Instruções imperativas e em ordem", fonte: "As instruções de uma receita são ordens no modo imperativo: bata isso, unte aquilo.", questoes: [
+        { tipo: "ce", enunciado: "As instruções de um algoritmo são sugestões que quem executa pode ou não seguir.", resposta: "E", explicacao: "São ordens no modo imperativo." },
+        { tipo: "multipla", enunciado: "\"Enquanto houver ovos, junte mais uma gema\" é um exemplo de:", fonte: "Algumas instruções se repetem: enquanto houver ovos, junte mais uma gema.", opcoes: ["Repetição", "Instrução implícita", "Ação simultânea", "Ordem invertida"], resposta: 0, explicacao: "A instrução se repete enquanto a condição (haver ovos) for verdadeira." }]},
+      { id: "c4", nome: "Implícito x explícito", fonte: "Para um computador, isso é um problema: tudo o que está implícito precisa ser explicitado.", questoes: [
+        { tipo: "ce", enunciado: "Para um computador, instruções implícitas, como quebrar os ovos, podem ficar de fora.", resposta: "E", explicacao: "O computador não deduz nada: tudo precisa estar explícito." },
+        { tipo: "lacuna", enunciado: "Para um computador, tudo o que está implícito precisa ser ___.", aceitas: ["explicitado", "explicito", "explícito"], opcoes: ["explicitado", "ignorado", "repetido"], explicacao: "Nada pode depender do bom senso de quem executa." }]}
+    ]},
+    { id: "b3", titulo: "O formato padrão", texto: [
+      "O livro adota um formato padrão para algoritmos. As instruções são escritas uma em cada linha.",
+      "Elas são executadas uma a uma, da primeira até a última linha, a menos que o próprio algoritmo tenha instruções que alterem esse comportamento.",
+      "Em cada linha, uma instrução faz somente uma coisa."],
+      conceitos: [
+      { id: "c5", nome: "Regras do formato padrão", fonte: "Em cada linha, uma instrução faz somente uma coisa.", questoes: [
+        { tipo: "ce", enunciado: "No formato padrão, uma mesma linha pode conter várias instruções.", resposta: "E", explicacao: "Uma instrução por linha, e cada uma faz uma só coisa." },
+        { tipo: "multipla", enunciado: "Qual NÃO é uma regra do formato padrão?", opcoes: ["Uma instrução por linha", "Executar da primeira à última linha", "Cada linha faz uma só coisa", "Executar as linhas em qualquer ordem"], resposta: 3, explicacao: "A ordem é da primeira à última, salvo instrução que mude o fluxo." }]},
+      { id: "c6", nome: "Ordem de execução", fonte: "Elas são executadas uma a uma, da primeira até a última linha, a menos que o próprio algoritmo tenha instruções que alterem esse comportamento.", questoes: [
+        { tipo: "ce", enunciado: "As instruções são executadas de cima para baixo, a menos que alguma instrução do próprio algoritmo mude esse fluxo.", resposta: "C", explicacao: "Repetições e desvios são exemplos de instruções que alteram o fluxo." },
+        { tipo: "lacuna", enunciado: "As instruções são executadas uma a uma, da primeira até a ___ linha.", aceitas: ["última", "ultima"], opcoes: ["última", "segunda", "décima"], explicacao: "De cima para baixo, até o fim." }]}
+    ]},
+    { id: "b4", titulo: "O que é um programa", texto: [
+      "Um novato que nunca entrou numa cozinha não sabe o que é bater claras em neve. A receita precisa ser mais detalhada para ele.",
+      "Um programa é um algoritmo escrito de forma tão detalhada quanto for necessário para quem executa as instruções. O algoritmo pode ser mais genérico; o programa, não.",
+      "Para o computador executar, o programa precisa estar numa linguagem cujas instruções ele entende."],
+      conceitos: [
+      { id: "c7", nome: "Algoritmo x programa", fonte: "O algoritmo pode ser mais genérico; o programa, não.", questoes: [
+        { tipo: "ce", enunciado: "O programa pode ser mais genérico que o algoritmo.", resposta: "E", explicacao: "É o contrário: o algoritmo pode ser genérico; o programa precisa ser detalhado." },
+        { tipo: "multipla", enunciado: "O que define o nível de detalhe de um programa?", fonte: "Um programa é um algoritmo escrito de forma tão detalhada quanto for necessário para quem executa as instruções.", opcoes: ["O tamanho do problema", "O que quem executa já sabe", "O gosto de quem escreve", "O número de linhas"], resposta: 1, explicacao: "Detalha-se tanto quanto for necessário para quem executa." }]},
+      { id: "c8", nome: "Definição de programa", fonte: "Um programa é um algoritmo escrito de forma tão detalhada quanto for necessário para quem executa as instruções.", questoes: [
+        { tipo: "lacuna", enunciado: "Um programa é um algoritmo escrito de forma tão ___ quanto for necessário para quem executa.", aceitas: ["detalhada"], opcoes: ["detalhada", "curta", "bonita"], explicacao: "O detalhamento depende do executor." },
+        { tipo: "ce", enunciado: "Um programa é um algoritmo detalhado o suficiente para quem vai executá-lo.", resposta: "C", explicacao: "É a definição do livro." }]}
+    ]}
+  ]},
+  /* ------------------------------------------------ MÓDULO 4 */
+  { titulo: "O modelo do computador", blocos: [
+    { id: "b1", titulo: "O modelo de Von Neumann", texto: [
+      "Nos anos 1940, programar era reconfigurar os circuitos do computador. Para rodar outro programa, era preciso alterar os circuitos, e a memória guardava apenas os dados.",
+      "John von Neumann publicou um modelo em que o programa e os dados ficam juntos na memória.",
+      "Isso foi possível implementando em hardware um conjunto limitado de instruções. Os computadores modernos ainda funcionam assim."],
+      conceitos: [
+      { id: "c1", nome: "Programa e dados na memória", fonte: "John von Neumann publicou um modelo em que o programa e os dados ficam juntos na memória.", questoes: [
+        { tipo: "ce", enunciado: "No modelo de Von Neumann, o programa e os dados ficam juntos na memória.", resposta: "C", explicacao: "Essa é a ideia central do modelo." },
+        { tipo: "ce", enunciado: "Nos primeiros computadores, nos anos 1940, o programa já ficava guardado na memória junto com os dados.", fonte: "Para rodar outro programa, era preciso alterar os circuitos, e a memória guardava apenas os dados.", resposta: "E", explicacao: "Antes, o programa ficava nos circuitos e a memória guardava só os dados." },
+        { tipo: "multipla", enunciado: "Antes do modelo de Von Neumann, como se trocava de programa?", fonte: "Nos anos 1940, programar era reconfigurar os circuitos do computador.", opcoes: ["Alterando os circuitos", "Digitando outro código", "Instalando um aplicativo", "Trocando a memória de lugar"], resposta: 0, explicacao: "Era preciso reconfigurar os circuitos para cada programa." }]},
+      { id: "c2", nome: "Ainda hoje", fonte: "Os computadores modernos ainda funcionam assim.", questoes: [
+        { tipo: "ce", enunciado: "Os computadores modernos abandonaram o modelo de Von Neumann.", resposta: "E", explicacao: "Eles ainda funcionam com programa e dados na memória." }]}
+    ]},
+    { id: "b2", titulo: "Endereço e conteúdo", texto: [
+      "A memória pode ser vista como uma tabela: cada endereço guarda um conteúdo. No fundo, tudo são sequências de zeros e uns, os bits.",
+      "É essencial distinguir o endereço do conteúdo do endereço. Se p é um endereço, `[p]` indica o conteúdo guardado em p."],
+      conceitos: [
+      { id: "c3", nome: "Notação `[p]`", fonte: "Se p é um endereço, `[p]` indica o conteúdo guardado em p.", questoes: [
+        { tipo: "ce", enunciado: "Na notação do livro, `[p]` representa o endereço p.", resposta: "E", explicacao: "`[p]` é o conteúdo guardado no endereço p." },
+        { tipo: "multipla", enunciado: "Se no endereço 5 está guardado o número 4, quanto vale `[5]`?", opcoes: ["5", "4", "9", "20"], resposta: 1, explicacao: "`[5]` é o conteúdo do endereço 5, ou seja, 4." },
+        { tipo: "lacuna", enunciado: "Se p é um endereço, `[p]` indica o ___ guardado em p.", aceitas: ["conteúdo", "conteudo"], opcoes: ["conteúdo", "endereço", "nome"], explicacao: "Colchetes significam \"conteúdo de\"." }]},
+      { id: "c4", nome: "Bits", fonte: "No fundo, tudo são sequências de zeros e uns, os bits.", questoes: [
+        { tipo: "ce", enunciado: "Na memória, as informações ficam guardadas como sequências de zeros e uns.", resposta: "C", explicacao: "São os bits; tabelas e números são só uma forma humana de enxergá-los." }]}
+    ]},
+    { id: "b3", titulo: "As nove instruções", texto: [
+      "Cada computador tem um repertório limitado de instruções gravado no hardware. Esse conjunto define tudo o que o computador sabe fazer.",
+      "O computador fictício do livro, da BCC, tem só nove instruções: `load`, `add`, `sub`, `mult`, `div`, `sqrt`, `read`, `write` e `stop`.",
+      "O ciclo de execução é simples: começa com `p = 0`, interpreta `[p]`, executa a instrução e repete até encontrar `stop`."],
+      conceitos: [
+      { id: "c5", nome: "Repertório de instruções", fonte: "Esse conjunto define tudo o que o computador sabe fazer.", questoes: [
+        { tipo: "ce", enunciado: "O repertório de instruções gravado no hardware define tudo o que o computador sabe fazer.", resposta: "C", explicacao: "Qualquer programa é, no fim, uma combinação dessas instruções." },
+        { tipo: "multipla", enunciado: "Quantas instruções tem o computador da BCC usado no livro?", fonte: "O computador fictício do livro, da BCC, tem só nove instruções: `load`, `add`, `sub`, `mult`, `div`, `sqrt`, `read`, `write` e `stop`.", opcoes: ["4", "9", "100", "Centenas"], resposta: 1, explicacao: "`load`, `add`, `sub`, `mult`, `div`, `sqrt`, `read`, `write` e `stop`." },
+        { tipo: "ce", enunciado: "\"bater claras em neve\" faz parte do repertório de instruções da BCC.", fonte: "O computador fictício do livro, da BCC, tem só nove instruções: `load`, `add`, `sub`, `mult`, `div`, `sqrt`, `read`, `write` e `stop`.", resposta: "E", explicacao: "O repertório só tem nove instruções básicas de cálculo, leitura, escrita e parada." }]},
+      { id: "c6", nome: "Ciclo de execução", fonte: "O ciclo de execução é simples: começa com `p = 0`, interpreta `[p]`, executa a instrução e repete até encontrar `stop`.", questoes: [
+        { tipo: "lacuna", enunciado: "O ciclo de execução começa com p = ___.", aceitas: ["0", "zero"], opcoes: ["0", "1", "9"], explicacao: "A execução sempre começa no endereço 0." },
+        { tipo: "multipla", enunciado: "Quando o ciclo de execução termina?", opcoes: ["Quando p chega a 100", "Quando encontra a instrução `stop`", "Depois de nove instruções", "Quando a memória acaba"], resposta: 1, explicacao: "`stop` é a instrução de parar." }]}
+    ]},
+    { id: "b4", titulo: "Quanto o p avança", texto: [
+      "Ao executar a instrução em `[p]`, o conteúdo de `[p + 1]` é sempre o endereço de destino do resultado. Os endereços seguintes são os operandos.",
+      "Soma, subtração, multiplicação e divisão precisam de destino e dois operandos, por isso somam 4 em p. `load` e `sqrt` usam um operando e somam 3. `read` e `write` usam um único argumento e somam 2."],
+      conceitos: [
+      { id: "c7", nome: "Destino em `[p + 1]`", fonte: "Ao executar a instrução em `[p]`, o conteúdo de `[p + 1]` é sempre o endereço de destino do resultado.", questoes: [
+        { tipo: "ce", enunciado: "Ao executar a instrução em `[p]`, o conteúdo de `[p + 1]` indica onde o resultado será guardado.", resposta: "C", explicacao: "`[p + 1]` é sempre o endereço de destino." }]},
+      { id: "c8", nome: "Avanço de p", fonte: "Soma, subtração, multiplicação e divisão precisam de destino e dois operandos, por isso somam 4 em p.", questoes: [
+        { tipo: "multipla", enunciado: "Depois de executar `mult`, quanto é somado em p?", opcoes: ["2", "3", "4", "9"], resposta: 2, explicacao: "Instrução + destino + dois operandos = 4 posições." },
+        { tipo: "ce", enunciado: "A instrução `read` soma 3 em p.", fonte: "`read` e `write` usam um único argumento e somam 2.", resposta: "E", explicacao: "`read` usa só um argumento (o destino), então soma 2." },
+        { tipo: "multipla", enunciado: "Qual instrução soma 3 em p?", fonte: "`load` e `sqrt` usam um operando e somam 3.", opcoes: ["`add`", "`write`", "`load`", "`div`"], resposta: 2, explicacao: "`load` e `sqrt` usam destino e um operando: somam 3." }]}
+    ]},
+    { id: "b5", titulo: "Das instruções à linguagem", texto: [
+      "Para facilitar a leitura humana, trocam-se os códigos numéricos por nomes (mnemônicos) e os endereços por nomes significativos: as variáveis.",
+      "O passo seguinte exige um compilador: um programa que traduz um texto em linguagem de alto nível para a linguagem de máquina.",
+      "Por isso as linguagens de alto nível têm gramática extremamente rígida. Pascal, C ou Java são só notações para facilitar a vida de quem programa.",
+      { codigo: "program bhaskara;\nvar b, c, raizdiscriminante: real;\nbegin\n  read(b);\n  read(c);\n  raizdiscriminante := sqrt(b*b - 4*c);\n  write((b - raizdiscriminante)/2);\n  write((b + raizdiscriminante)/2);\nend." }],
+      conceitos: [
+      { id: "c9", nome: "Variáveis e mnemônicos", fonte: "Para facilitar a leitura humana, trocam-se os códigos numéricos por nomes (mnemônicos) e os endereços por nomes significativos: as variáveis.", questoes: [
+        { tipo: "ce", enunciado: "Uma variável é um nome dado a um endereço de memória.", resposta: "C", explicacao: "Trocamos o número do endereço por um nome com significado." },
+        { tipo: "lacuna", enunciado: "Os nomes dados aos códigos das instruções, como `load` e `add`, são chamados de ___.", aceitas: ["mnemônicos", "mnemonicos"], opcoes: ["mnemônicos", "variáveis", "operandos"], explicacao: "Mnemônico é um nome fácil de lembrar no lugar do código numérico." }]},
+      { id: "c10", nome: "Compilador", fonte: "O passo seguinte exige um compilador: um programa que traduz um texto em linguagem de alto nível para a linguagem de máquina.", questoes: [
+        { tipo: "multipla", enunciado: "O que faz um compilador?", opcoes: ["Executa o programa linha a linha no papel", "Traduz linguagem de alto nível para linguagem de máquina", "Cria novas instruções no hardware", "Corrige a lógica do programa"], resposta: 1, explicacao: "Ele traduz o texto do programador em código que a máquina executa." },
+        { tipo: "ce", enunciado: "As linguagens de alto nível têm gramática mais flexível que a do português.", resposta: "E", explicacao: "É o contrário: a gramática é extremamente rígida para não haver ambiguidade." }]}
+    ]}
+  ]},
+  /* ------------------------------------------------ MÓDULO 5 */
+  { titulo: "Conceitos elementares", blocos: [
+    { id: "b1", titulo: "A estrutura de um programa", texto: [
+      "Um programa em Pascal tem obrigatoriamente um cabeçalho e um programa principal. O cabeçalho é a linha com a palavra `program` seguida do nome do programa.",
+      "O programa principal fica entre `begin` e `end`, e termina com um ponto final. Os comandos terminam com ponto e vírgula.",
+      "A execução segue a ordem: o comando 1, depois o 2, depois o 3, e então o programa encerra.",
+      { codigo: "program exemplo1;\nbegin\n  comando1;\n  comando2;\n  comando3;\nend." }],
+      conceitos: [
+      { id: "c1", nome: "Cabeçalho e programa principal", fonte: "O programa principal fica entre `begin` e `end`, e termina com um ponto final.", questoes: [
+        { tipo: "ce", enunciado: "Em Pascal, o programa principal fica entre as palavras `begin` e `end`, terminando com ponto final.", resposta: "C", explicacao: "É o `end.` (com ponto) que encerra o programa." },
+        { tipo: "multipla", enunciado: "Qual palavra inicia o cabeçalho de um programa em Pascal?", fonte: "O cabeçalho é a linha com a palavra `program` seguida do nome do programa.", opcoes: ["`begin`", "`program`", "`var`", "`start`"], resposta: 1, explicacao: "`program` seguido do nome do programa." },
+        { tipo: "lacuna", enunciado: "Em Pascal, os comandos terminam com ___.", fonte: "Os comandos terminam com ponto e vírgula.", aceitas: ["ponto e vírgula", "ponto e virgula", ";", "ponto-e-vírgula"], opcoes: ["ponto e vírgula", "dois pontos", "vírgula"], explicacao: "Todo comando termina com ;." }]}
+    ]},
+    { id: "b2", titulo: "Entrada, saída e variáveis", texto: [
+      "O comando `read` lê o que o usuário digita e guarda na variável. O comando `write` busca o conteúdo da variável e o imprime na tela; `writeln` faz o mesmo e muda de linha.",
+      "Toda variável precisa ser declarada com um tipo, como em `var a: real;`. O tipo diz como o computador interpreta os bits.",
+      { codigo: "program entrada_saida;\nvar a: real;\nbegin\n  read(a);\n  writeln(a:0:2);\nend." },
+      "Pascal é fortemente tipado: se o programa espera um número e o usuário digita uma letra, ocorre erro."],
+      conceitos: [
+      { id: "c2", nome: "`read` e `write`", fonte: "O comando `read` lê o que o usuário digita e guarda na variável.", questoes: [
+        { tipo: "multipla", enunciado: "Qual comando lê um valor digitado no teclado?", opcoes: ["`write`", "`read`", "`writeln`", "`begin`"], resposta: 1, explicacao: "`read` é entrada; `write` e `writeln` são saída." },
+        { tipo: "ce", enunciado: "O comando `writeln` imprime na tela e muda de linha.", fonte: "O comando `write` busca o conteúdo da variável e o imprime na tela; `writeln` faz o mesmo e muda de linha.", resposta: "C", explicacao: "`write` imprime; `writeln` imprime e pula para a próxima linha." }]},
+      { id: "c3", nome: "Tipos e declaração", fonte: "Toda variável precisa ser declarada com um tipo, como em `var a: real;`.", questoes: [
+        { tipo: "ce", enunciado: "Em Pascal, é possível usar uma variável sem declará-la.", resposta: "E", explicacao: "Toda variável precisa ser declarada com um tipo." },
+        { tipo: "ce", enunciado: "Por ser fortemente tipado, um programa Pascal que espera um número dá erro se o usuário digitar uma letra.", fonte: "Pascal é fortemente tipado: se o programa espera um número e o usuário digita uma letra, ocorre erro.", resposta: "C", explicacao: "O tipo define o que é aceito." },
+        { tipo: "lacuna", enunciado: "Toda variável precisa ser declarada com um ___.", aceitas: ["tipo"], opcoes: ["tipo", "valor", "endereço"], explicacao: "Ex.: `var a: real;` ou `var i: integer;`." }]}
+    ]},
+    { id: "b3", titulo: "Atribuição", texto: [
+      "O comando de atribuição em Pascal é `:=`. O lado esquerdo é sempre uma única variável; o lado direito é uma expressão.",
+      "O computador primeiro calcula a expressão do lado direito e só depois guarda o resultado na variável da esquerda.",
+      "Por isso `i := i + 1` faz sentido: pega o valor atual de i, soma 1 e guarda de volta em i. Isso é um incremento.",
+      { codigo: "i := 0;\nwriteln(i);   { imprime 0 }\ni := i + 1;\nwriteln(i);   { imprime 1 }" }],
+      conceitos: [
+      { id: "c4", nome: "O símbolo `:=`", fonte: "O comando de atribuição em Pascal é `:=`.", questoes: [
+        { tipo: "multipla", enunciado: "Qual é o símbolo de atribuição em Pascal?", opcoes: ["`=`", "`:=`", "`==`", "`<-`"], resposta: 1, explicacao: "Dois pontos seguidos de igual." },
+        { tipo: "ce", enunciado: "Na atribuição, o lado esquerdo pode ser uma expressão como a + b.", fonte: "O lado esquerdo é sempre uma única variável; o lado direito é uma expressão.", resposta: "E", explicacao: "O lado esquerdo é sempre uma única variável." }]},
+      { id: "c5", nome: "Direita primeiro", fonte: "O computador primeiro calcula a expressão do lado direito e só depois guarda o resultado na variável da esquerda.", questoes: [
+        { tipo: "ce", enunciado: "Se i vale 0, depois de `i := i + 1` a variável i passa a valer 1.", resposta: "C", explicacao: "Calcula `0 + 1 = 1` e guarda em i." },
+        { tipo: "multipla", enunciado: "Se x vale 3, quanto vale x depois de `x := x * 2 + 1`?", opcoes: ["3", "6", "7", "8"], resposta: 2, explicacao: "Calcula `3 * 2 + 1 = 7` e guarda em x." },
+        { tipo: "lacuna", enunciado: "Na atribuição, o computador calcula primeiro o lado ___.", aceitas: ["direito"], opcoes: ["direito", "esquerdo"], explicacao: "Só depois guarda o resultado à esquerda." }]}
+    ]},
+    { id: "b4", titulo: "Expressões e precedência", texto: [
+      "Expressões aritméticas usam + (soma), - (subtração), * (multiplicação) e / (divisão real).",
+      "Multiplicação e divisão têm precedência sobre adição e subtração. Para calcular a média de b e c, escreve-se `(b + c) / 2`; sem parênteses, `b + c / 2` divide só o c.",
+      "O tipo `integer` guarda inteiros de -32768 a 32767; o tipo `real` guarda números com casas decimais."],
+      conceitos: [
+      { id: "c6", nome: "Precedência", fonte: "Multiplicação e divisão têm precedência sobre adição e subtração.", questoes: [
+        { tipo: "multipla", enunciado: "Quanto vale `2 + 6 / 2` em Pascal?", opcoes: ["4", "5", "8", "1"], resposta: 1, explicacao: "Primeiro `6 / 2 = 3`, depois 2 + 3 = 5." },
+        { tipo: "ce", enunciado: "A expressão `b + c / 2` calcula a média de b e c.", fonte: "Para calcular a média de b e c, escreve-se `(b + c) / 2`; sem parênteses, `b + c / 2` divide só o c.", resposta: "E", explicacao: "Sem parênteses, só o c é dividido. A média é `(b + c) / 2`." },
+        { tipo: "lacuna", enunciado: "Para que a soma aconteça antes da divisão, usam-se ___.", fonte: "Para calcular a média de b e c, escreve-se `(b + c) / 2`; sem parênteses, `b + c / 2` divide só o c.", aceitas: ["parênteses", "parenteses"], opcoes: ["parênteses", "aspas", "colchetes"], explicacao: "Parênteses mudam a ordem das operações." }]},
+      { id: "c7", nome: "`integer` e `real`", fonte: "O tipo `integer` guarda inteiros de -32768 a 32767; o tipo `real` guarda números com casas decimais.", questoes: [
+        { tipo: "ce", enunciado: "Uma variável `integer` pode guardar o valor 2,5.", resposta: "E", explicacao: "`integer` guarda só inteiros; para decimais usa-se `real`." },
+        { tipo: "multipla", enunciado: "Qual é o maior valor que cabe num `integer`, segundo o livro?", opcoes: ["255", "32767", "65535", "1 milhão"], resposta: 1, explicacao: "`integer` vai de -32768 a 32767." }]}
+    ]},
+    { id: "b5", titulo: "Expressões booleanas", texto: [
+      "O tipo `boolean` só tem dois valores: `true` (verdadeiro) e `false` (falso).",
+      "Expressões booleanas usam operadores relacionais (`>`, `>=`, `<`, `<=`, `=` e `<>`) e conectivos lógicos (`AND`, `OR` e `NOT`).",
+      "Para testar se a está entre 3 e 5, escreve-se `(a >= 3) AND (a <= 5)`. A forma `3 <= a <= 5` é rejeitada pelo compilador."],
+      conceitos: [
+      { id: "c8", nome: "Tipo `boolean` e operadores", fonte: "Expressões booleanas usam operadores relacionais (`>`, `>=`, `<`, `<=`, `=` e `<>`) e conectivos lógicos (`AND`, `OR` e `NOT`).", questoes: [
+        { tipo: "multipla", enunciado: "Em Pascal, qual operador significa \"diferente\"?", opcoes: ["`!=`", "`<>`", "`=/=`", "`NOT=`"], resposta: 1, explicacao: "Em Pascal, diferente é `<>`." },
+        { tipo: "ce", enunciado: "Uma variável `boolean` pode guardar três valores: `true`, `false` e talvez.", fonte: "O tipo `boolean` só tem dois valores: `true` (verdadeiro) e `false` (falso).", resposta: "E", explicacao: "Só existem `true` e `false`." },
+        { tipo: "lacuna", enunciado: "O tipo `boolean` só aceita os valores `true` e ___.", fonte: "O tipo `boolean` só tem dois valores: `true` (verdadeiro) e `false` (falso).", aceitas: ["`false`"], opcoes: ["`false`", "null", "zero"], explicacao: "Verdadeiro ou falso." }]},
+      { id: "c9", nome: "Intervalos", fonte: "A forma `3 <= a <= 5` é rejeitada pelo compilador.", questoes: [
+        { tipo: "ce", enunciado: "Em Pascal, pode-se escrever `3 <= a <= 5` para testar se a está entre 3 e 5.", resposta: "E", explicacao: "O compilador rejeita. O certo é `(a >= 3) AND (a <= 5)`." },
+        { tipo: "multipla", enunciado: "Qual expressão testa corretamente se a está entre 3 e 5?", fonte: "Para testar se a está entre 3 e 5, escreve-se `(a >= 3) AND (a <= 5)`.", opcoes: ["`3 <= a <= 5`", "`(a >= 3) AND (a <= 5)`", "`(a >= 3) OR (a <= 5)`", "`a = 3..5`"], resposta: 1, explicacao: "As duas condições precisam valer ao mesmo tempo: `AND`." }]}
+    ]},
+    { id: "b6", titulo: "Repetição com `while`", texto: [
+      "O comando `while` repete um bloco de comandos enquanto uma expressão booleana for verdadeira. Quando ela fica falsa, o programa segue para depois do laço.",
+      "O teste é feito antes de executar o bloco. Se a condição já começar falsa, os comandos do laço nunca são executados.",
+      "A variável de controle precisa mudar dentro do laço; senão a condição nunca fica falsa e a repetição não termina.",
+      { codigo: "i := 1;\nwhile i <= 5 do\nbegin\n  writeln(i);\n  i := i + 1;   { muda a variável de controle }\nend;" }],
+      conceitos: [
+      { id: "c10", nome: "Como o `while` funciona", fonte: "O comando `while` repete um bloco de comandos enquanto uma expressão booleana for verdadeira.", questoes: [
+        { tipo: "ce", enunciado: "O `while` repete o bloco enquanto a condição for verdadeira.", resposta: "C", explicacao: "Quando a condição fica falsa, o laço termina." },
+        { tipo: "multipla", enunciado: "Quantos números este trecho imprime?", codigo: "i := 1;\nwhile i <= 5 do\nbegin\n  writeln(i);\n  i := i + 1;\nend;", opcoes: ["4", "5", "6", "Infinitos"], resposta: 1, explicacao: "Imprime 1, 2, 3, 4 e 5; quando i vale 6, a condição fica falsa." }]},
+      { id: "c11", nome: "Teste antes", fonte: "Se a condição já começar falsa, os comandos do laço nunca são executados.", questoes: [
+        { tipo: "ce", enunciado: "Os comandos dentro de um `while` são executados pelo menos uma vez.", resposta: "E", explicacao: "O teste vem antes; se começar falso, o bloco não roda nenhuma vez." },
+        { tipo: "multipla", enunciado: "Quantas vezes o bloco do laço é executado?", codigo: "i := 6;\nwhile i <= 5 do\nbegin\n  writeln(i);\n  i := i + 1;\nend;", opcoes: ["0", "1", "5", "6"], resposta: 0, explicacao: "`6 <= 5` é falso logo no primeiro teste." }]},
+      { id: "c12", nome: "Variável de controle", fonte: "A variável de controle precisa mudar dentro do laço; senão a condição nunca fica falsa e a repetição não termina.", questoes: [
+        { tipo: "ce", enunciado: "Se a variável de controle nunca muda dentro do laço, a repetição pode não terminar.", resposta: "C", explicacao: "A condição continuaria verdadeira para sempre." },
+        { tipo: "lacuna", enunciado: "Para o laço terminar, a variável de ___ precisa mudar dentro dele.", aceitas: ["controle"], opcoes: ["controle", "entrada", "saída"], explicacao: "É ela que faz a condição ficar falsa em algum momento." }]}
+    ]},
+    { id: "b7", titulo: "Desvio condicional com `if`", texto: [
+      "O comando `if` faz um teste e decide se o comando seguinte será executado ou não. Diferente do `while`, o `if` não repete nada.",
+      "Com `if`/`then`/`else`, apenas um dos dois caminhos é executado: o do `then`, se a condição for verdadeira, ou o do `else`, se for falsa. Nunca os dois.",
+      "Em Pascal, não se coloca ponto e vírgula antes do `else`.",
+      { codigo: "read(a);\nif a > 0 then\n  writeln(a)   { sem ; antes do else }\nelse\n  writeln('numero invalido');" }],
+      conceitos: [
+      { id: "c13", nome: "`if` não repete", fonte: "Diferente do `while`, o `if` não repete nada.", questoes: [
+        { tipo: "ce", enunciado: "O comando `if` repete o comando seguinte enquanto a condição for verdadeira.", resposta: "E", explicacao: "Quem repete é o `while`. O `if` só decide se executa ou não, uma vez." },
+        { tipo: "multipla", enunciado: "O que acontece se o usuário digitar -3?", codigo: "read(a);\nif a > 0 then\n  writeln(a);", fonte: "O comando `if` faz um teste e decide se o comando seguinte será executado ou não.", opcoes: ["Imprime -3", "Imprime 3", "Não imprime nada", "Dá erro"], resposta: 2, explicacao: "-3 > 0 é falso, então o `writeln` é pulado." }]},
+      { id: "c14", nome: "`if`/`then`/`else`", fonte: "Com `if`/`then`/`else`, apenas um dos dois caminhos é executado: o do `then`, se a condição for verdadeira, ou o do `else`, se for falsa.", questoes: [
+        { tipo: "ce", enunciado: "Num `if`/`then`/`else`, os dois caminhos podem ser executados na mesma vez.", resposta: "E", explicacao: "Apenas um deles é executado, nunca os dois." },
+        { tipo: "ce", enunciado: "Em Pascal, é proibido colocar ponto e vírgula antes do `else`.", fonte: "Em Pascal, não se coloca ponto e vírgula antes do `else`.", resposta: "C", explicacao: "O ; antes do `else` encerraria o `if` e o compilador acusa erro." },
+        { tipo: "lacuna", enunciado: "Se a condição do `if` for falsa, executa-se o caminho do ___.", aceitas: ["`else`"], opcoes: ["`else`", "`then`", "`begin`"], explicacao: "`then` para verdadeiro, `else` para falso." }]}
+    ]}
+  ]},
+  /* ------------------------------------------------ MÓDULOS SEM CONTEÚDO AINDA */
+  { titulo: "Técnicas elementares", blocos: [] },
+  { titulo: "Aplicações das técnicas elementares", blocos: [] },
+  { titulo: "Funções e procedimentos", blocos: [] },
+  { parte: "Parte II · Estruturas de dados", titulo: "Vetores", blocos: [] },
+  { titulo: "Matrizes", blocos: [] },
+  { titulo: "Registros", blocos: [] },
+  { titulo: "Tipos abstratos de dados", blocos: [] },
+  { titulo: "Aplicações em jogos", blocos: [] }
+  ]
+}
+,{ id: "rl", titulo: "Raciocínio Lógico", modulos: [ { titulo: "Proposições e conectivos", blocos: [{"id":"b1","titulo":"O que é uma proposição","texto":["Proposição é toda frase declarativa que pode ser classificada como verdadeira (V) ou falsa (F). \"Brasília é a capital do Brasil\" é uma proposição verdadeira; \"5 é um número par\" é uma proposição falsa.","Não são proposições as perguntas, as ordens, as exclamações e as sentenças abertas, como \"x + 2 = 5\", que dependem de uma variável sem valor definido.","Pelo princípio do terceiro excluído, toda proposição é V ou F, sem terceira opção."],"conceitos":[{"id":"c1","nome":"Definição de proposição","fonte":"Proposição é toda frase declarativa que pode ser classificada como verdadeira (V) ou falsa (F).","questoes":[{"tipo":"ce","enunciado":"A frase \"5 é um número par\" não é proposição, porque é falsa.","resposta":"E","explicacao":"Ser falsa não impede de ser proposição. Basta poder receber V ou F."},{"tipo":"multipla","enunciado":"Qual das frases é uma proposição?","opcoes":["Que horas são?","Feche a porta.","O Sol é uma estrela.","x + 3 = 10"],"resposta":2,"explicacao":"É a única declarativa com valor lógico definido."},{"tipo":"lacuna","enunciado":"Proposição é toda frase ___ que pode ser classificada como V ou F.","aceitas":["declarativa"],"opcoes":["declarativa","interrogativa","exclamativa"],"explicacao":"Só frases declarativas afirmam algo que pode ser V ou F."}]},{"id":"c2","nome":"O que não é proposição","fonte":"Não são proposições as perguntas, as ordens, as exclamações e as sentenças abertas, como \"x + 2 = 5\", que dependem de uma variável sem valor definido.","questoes":[{"tipo":"ce","enunciado":"A sentença \"x + 2 = 5\" é uma proposição.","resposta":"E","explicacao":"É sentença aberta: o valor depende de x, então não é proposição."},{"tipo":"ce","enunciado":"\"Feche a porta.\" é uma proposição.","resposta":"E","explicacao":"Ordens não podem ser julgadas como V ou F."}]}]},{"id":"b2","titulo":"Os conectivos","texto":["Ligando proposições simples com palavras como \"e\", \"ou\" e \"se... então\", formamos uma proposição composta. Essas palavras se chamam conectivos lógicos.","Os principais são: conjunção (p ∧ q, \"p e q\"), disjunção (p ∨ q, \"p ou q\"), condicional (p → q, \"se p, então q\") e bicondicional (p ↔ q, \"p se e somente se q\")."],"conceitos":[{"id":"c3","nome":"Símbolos dos conectivos","fonte":"Os principais são: conjunção (p ∧ q, \"p e q\"), disjunção (p ∨ q, \"p ou q\"), condicional (p → q, \"se p, então q\") e bicondicional (p ↔ q, \"p se e somente se q\").","questoes":[{"tipo":"lacuna","enunciado":"O símbolo ∧ representa a ___.","aceitas":["conjunção","conjuncao"],"opcoes":["conjunção","disjunção","condicional"],"explicacao":"∧ é o \"e\". O ∨, de ponta-cabeça, é o \"ou\"."},{"tipo":"ce","enunciado":"A proposição p ↔ q lê-se \"p se e somente se q\".","resposta":"C","explicacao":"↔ é a bicondicional, o \"se e somente se\"."},{"tipo":"multipla","enunciado":"\"Se chover, então a rua fica molhada.\" Qual conectivo aparece?","opcoes":["Conjunção","Disjunção","Condicional","Bicondicional"],"resposta":2,"explicacao":"\"Se..., então...\" é a condicional."}]}]},{"id":"b3","titulo":"Conjunção e disjunção","texto":["A conjunção p ∧ q só é verdadeira quando as duas partes são verdadeiras. Basta uma falsa para tudo ficar falso.","A disjunção p ∨ q é o contrário: só é falsa quando as duas partes são falsas. Se pelo menos uma for verdadeira, a disjunção é verdadeira."],"conceitos":[{"id":"c4","nome":"Valor da conjunção","fonte":"A conjunção p ∧ q só é verdadeira quando as duas partes são verdadeiras.","questoes":[{"tipo":"ce","enunciado":"Com p verdadeira e q falsa, a proposição p ∧ q é verdadeira.","resposta":"E","explicacao":"Uma parte falsa já torna a conjunção falsa."},{"tipo":"ce","enunciado":"Se p ∧ q é verdadeira, então p e q são ambas verdadeiras.","resposta":"C","explicacao":"É o único caso em que a conjunção é V."}]},{"id":"c5","nome":"Valor da disjunção","fonte":"A disjunção p ∨ q é o contrário: só é falsa quando as duas partes são falsas.","questoes":[{"tipo":"ce","enunciado":"Com p falsa e q verdadeira, a disjunção p ∨ q é falsa.","resposta":"E","explicacao":"Basta uma parte V para a disjunção ser V."},{"tipo":"lacuna","enunciado":"A disjunção p ∨ q só é falsa quando as duas partes são ___.","aceitas":["falsas","falsa","f"],"explicacao":"F ∨ F é o único caso falso."}]}]},{"id":"b4","titulo":"Condicional","texto":["Na condicional p → q, p é o antecedente e q é o consequente. Ela só é falsa quando o antecedente é verdadeiro e o consequente é falso (V → F).","Por isso, se o antecedente for falso, a condicional é sempre verdadeira, qualquer que seja o consequente."],"conceitos":[{"id":"c6","nome":"Quando a condicional é falsa","fonte":"Ela só é falsa quando o antecedente é verdadeiro e o consequente é falso (V → F).","questoes":[{"tipo":"multipla","enunciado":"Em qual caso p → q é falsa?","opcoes":["p F e q F","p F e q V","p V e q V","p V e q F"],"resposta":3,"explicacao":"Só V → F é falso."},{"tipo":"ce","enunciado":"A condicional p → q é falsa quando p e q são ambas falsas.","resposta":"E","explicacao":"F → F é verdadeira. O único caso falso é V → F."}]},{"id":"c7","nome":"Antecedente falso","fonte":"Por isso, se o antecedente for falso, a condicional é sempre verdadeira, qualquer que seja o consequente.","questoes":[{"tipo":"ce","enunciado":"\"Se 2 + 2 = 5, então a Lua é de queijo\" é uma proposição verdadeira.","resposta":"C","explicacao":"O antecedente é falso, então a condicional é verdadeira."},{"tipo":"lacuna","enunciado":"Se o antecedente for falso, a condicional é sempre ___.","aceitas":["verdadeira","v"],"opcoes":["verdadeira","falsa"],"explicacao":"Antecedente F garante condicional V."}]}]},{"id":"b5","titulo":"Bicondicional","texto":["A bicondicional p ↔ q é verdadeira quando as duas partes têm o mesmo valor: ambas V ou ambas F.","Quando os valores são diferentes, ela é falsa. É como uma condicional que vale nos dois sentidos."],"conceitos":[{"id":"c8","nome":"Valor da bicondicional","fonte":"A bicondicional p ↔ q é verdadeira quando as duas partes têm o mesmo valor: ambas V ou ambas F.","questoes":[{"tipo":"ce","enunciado":"Com p falsa e q falsa, p ↔ q é verdadeira.","resposta":"C","explicacao":"Valores iguais tornam a bicondicional V."},{"tipo":"ce","enunciado":"Com p verdadeira e q falsa, p ↔ q é verdadeira.","resposta":"E","explicacao":"Valores diferentes tornam a bicondicional F."},{"tipo":"lacuna","enunciado":"A bicondicional é verdadeira quando p e q têm valores ___.","aceitas":["iguais","igual","os mesmos"],"opcoes":["iguais","diferentes"],"explicacao":"V ↔ V e F ↔ F são verdadeiras."}]}]}] } ] }
+];
+
+
+/* =====================================================================
+   MOTOR. Não precisa mexer aqui para trocar de matéria.
+   ===================================================================== */
+const NOME = "Israel";
+const CHAVE = "quequiz:progresso:v1";   // progresso salvo no navegador
+
+/* ---------- progresso (começa zerado) ---------- */
+const vazio = () => ({ lido: {}, resp: {}, tempo: 0, sessoes: {} });
+let P = (() => { try { return JSON.parse(localStorage.getItem(CHAVE)) || vazio(); } catch { return vazio(); } })();
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch {} };
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s).replace(/`/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* texto com `código` entre crases vira <code> */
+const fmt = s => esc(s).replace(/`([^`]+)`/g, (m, c) => `<code>${c.replace(/ /g, '\u00a0')}</code>`);  // espaço fixo: o justificado não estica o código
+/* bloco de código com realce simples de Pascal */
+const PALAVRAS = /^(program|var|begin|end|if|then|else|while|do|for|to|repeat|until|read|readln|write|writeln|sqrt|real|integer|longint|boolean|char|string|true|false|and|or|not|div|mod|function|procedure|const|type|array|of|record|goto|label)$/i;
+function codigoBloco(cod, rot = 'Pascal') {
+  const h = String(cod).replace(/(\{[^}]*\})|('[^']*')|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|([^A-Za-z_\d'{]+)/g, (m, com, str, pal, num, outro) =>
+    com ? `<span class="c-com">${esc(com)}</span>` : str ? `<span class="c-str">${esc(str)}</span>`
+    : pal ? (PALAVRAS.test(pal) ? `<span class="c-kw">${esc(pal)}</span>` : esc(pal))
+    : num ? `<span class="c-num">${num}</span>` : esc(outro));
+  return `<figure class="codigo"><figcaption>${rot}</figcaption><pre><code>${h}</code></pre></figure>`;
+}
+const paragrafo = p => typeof p === 'string' ? `<p>${fmt(p)}</p>` : codigoBloco(p.codigo, p.linguagem);
+const palavras = b => b.texto.map(p => typeof p === 'string' ? p : p.codigo).join(' ').split(/\s+/).length;
+const pctDe = (a, b) => b ? Math.round(100 * a / b) : 0;
+
+let mat = MATERIAS[0];
+const temConteudo = m => m.blocos && m.blocos.length > 0;
+const chaveMod = mi => `${mat.id}/${mi}`;
+const nSessoes = m => m.blocos.length ? 1 : 0;   // o módulo inteiro é um fluxo só
+const sessoesFeitas = mi => P.sessoes[chaveMod(mi)] || 0;
+
+/* lista "achatada" das questões de um módulo, cada uma com id, bloco e conceito */
+function questoesDoModulo(mi, materia = mat) {
+  const m = materia.modulos[mi], out = [];
+  (m.blocos || []).forEach(b => b.conceitos.forEach(c => c.questoes.forEach((q, n) =>
+    out.push({ ...q, id: `${materia.id}/${mi}/${b.id}/${c.id}/${n}`, mi, bloco: b, conceito: c }))));
+  return out;
+}
+const todasQuestoes = (materia = mat) => materia.modulos.flatMap((m, mi) => questoesDoModulo(mi, materia));
+function statsModulo(mi) {
+  const qs = questoesDoModulo(mi), r = qs.filter(q => P.resp[q.id]);
+  return { total: qs.length, feitas: r.length, certas: r.filter(q => P.resp[q.id].ok).length };
+}
+function lidoModulo(mi) {
+  const m = mat.modulos[mi]; if (!temConteudo(m)) return 0;
+  return pctDe(m.blocos.filter(b => P.lido[`${chaveMod(mi)}/${b.id}`]).length, m.blocos.length);
+}
+const progressoMateria = materia => {
+  const qs = todasQuestoes(materia); return pctDe(qs.filter(q => P.resp[q.id]).length, qs.length);
+};
+
+/* ---------- peças visuais ---------- */
+const anel = (p, tam = 46, txt = 11) => { const g = tam > 60, r = tam / 2 - (g ? 8 : 6), c = 2 * Math.PI * r, h = tam / 2;
+  return `<svg class="anel" width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-label="${p}%">
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#e4e1f7" stroke-width="${g ? 12 : 4}"/>
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--roxo)" stroke-width="${g ? 12 : 4}" stroke-linecap="round"
+      stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 ${h} ${h})"/>
+    <text x="${h}" y="${h + txt * .36}" text-anchor="middle" font-size="${txt}" font-weight="700" fill="var(--roxo)" font-family="Inter,sans-serif">${p}%</text></svg>`; };
+const check = `<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.2 3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const xis = `<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m8 8 8 8M16 8l-8 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const seta = `<svg class="seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+const flecha = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const voltarBtn = `<button class="voltar" id="voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`;
+
+const seletor = () => `<button class="materia" id="trocar" aria-haspopup="dialog">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M19 19v2H6"/></svg>
+  <span>${esc(mat.titulo)}</span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`;
+
+/* lista de módulos; sub/lado/extra decidem o que aparece; módulos sem conteúdo ficam "em breve" */
+function listaModulos(acao, sub, lado, extra = () => '', fora = () => '') {
+  let h = '<ul class="lista">';
+  mat.modulos.forEach((m, i) => {
+    if (m.parte) h += `</ul><div class="parte">${esc(m.parte)}</div><ul class="lista">`;
+    h += temConteudo(m)
+      ? `<li><button class="item" data-${acao}="${i}"><div class="txt"><b>Módulo ${i + 1}: ${esc(m.titulo)}</b><span class="sub">${sub(m, i)}</span>${extra(m, i)}</div>${lado(m, i)}</button>${fora(m, i)}</li>`
+      : `<li><div class="item vazio"><div class="txt"><b>Módulo ${i + 1}: ${esc(m.titulo)}</b><span class="sub">Conteúdo em breve</span></div><span class="breve">Em breve</span></div></li>`;
+  });
+  return (h + '</ul>').replace('<ul class="lista"></ul>', '');
+}
+
+const ilustracao = `<svg class="ilustra" viewBox="0 0 220 130" fill="none" stroke="#6553c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse cx="110" cy="118" rx="88" ry="7" fill="#dcd9f6" stroke="none"/>
+  <path d="M110 40c-18-9-42-10-62-5v72c20-5 44-4 62 5 18-9 42-10 62-5V35c-20-5-44-4-62 5z" fill="#fff"/>
+  <path d="M110 40v72"/>
+  <path d="M62 52c11-2 24-1 36 3M62 64c11-2 24-1 36 3M62 76c11-2 24-1 30 2" stroke="#b7b0ea"/>
+  <path d="M128 58l-8 9 8 9M150 58l8 9-8 9M143 55l-8 24" stroke-width="2.4"/>
+  <path d="M30 34l3-9 3 9 9 3-9 3-3 9-3-9-9-3z" fill="#ecebfb"/>
+  <path d="M186 22l2-6 2 6 6 2-6 2-2 6-2-6-6-2z" fill="#ecebfb"/>
+  <rect x="166" y="80" width="34" height="24" rx="4" fill="#ecebfb"/><path d="M172 88h14M172 96h20" stroke="#b7b0ea"/>
+  <path d="M18 70c8-6 14 4 22-2" stroke="#b7b0ea"/>
+</svg>`;
+
+function aviso(txt) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = txt; t.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+/* =========================== ABAS =========================== */
+
+/* ---------- 1. Aprendizado Dinâmico ---------- */
+function dinamico() {
+  const ms = mat.modulos, feito = k => sessoesFeitas(k) > 0;
+  const com = ms.map((m, k) => k).filter(k => temConteudo(ms[k])), nFeitos = com.filter(feito).length;
+  let i = com.find(k => !feito(k)); if (i == null) i = com[0];
+  const a = ms[i], minutos = m => Math.max(1, Math.round(m.blocos.reduce((x, b) => x + palavras(b), 0) / 180 + m.blocos.length * 0.5));
+  return `${seletor()}
+    <div class="titulo"><h1>Olá, ${esc(NOME)}!</h1><p>Aprendizado Dinâmico: lê um texto, responde, lê o próximo.</p></div>
+    ${cardInstalar()}
+    <section class="atual" aria-label="Módulo atual">
+      <div class="rotulo">${nFeitos ? 'Continue de onde parou' : 'Comece por aqui'}</div>
+      ${ilustracao}
+      <h2>Módulo ${i + 1}: ${esc(a.titulo)}</h2>
+      <div class="barra"><b style="width:${pctDe(nFeitos, com.length)}%"></b></div>
+      <div class="info">${nFeitos} de ${com.length} módulos concluídos · ${a.blocos.length} ${a.blocos.length === 1 ? 'texto' : 'textos'} · ~${minutos(a)} min</div>
+      <div class="etapas" aria-label="Como funciona">
+        <div><b>Lê</b>um texto</div><div><b>Responde</b>sobre ele</div><div><b>Lê</b>o próximo</div><div><b>Responde</b>sobre todos</div>
+      </div>
+      <button class="btn" id="sessao" data-mod="${i}">${feito(i) ? 'Refazer o módulo' : `Começar o Módulo ${i + 1}`} ${flecha}</button>
+    </section>
+    <div class="secao"><h3>Seus módulos</h3><small>Todos liberados. Escolha por onde estudar.</small></div>
+    ${listaModulos('din',
+      (m, k) => feito(k) ? `Concluído · ${m.blocos.length} ${m.blocos.length === 1 ? 'texto' : 'textos'}` : `${m.blocos.length} ${m.blocos.length === 1 ? 'texto' : 'textos'} · cerca de ${minutos(m)} min`,
+      (m, k) => feito(k) ? `<span class="selo">${check} Concluído</span>` : seta)}`;
+}
+
+/* Animação simples da lista da Matéria: a barra desliza do valor antigo
+   para o novo, e o círculo do módulo alterado dá um "pop". */
+function animarLista(mudar, alvos) {
+  const antes = {}; document.querySelectorAll('[data-tog]').forEach(t => {
+    const i = t.closest('li')?.querySelector('.mini i'); if (i) antes[t.dataset.tog] = i.style.width; });
+  const era = {}; alvos.forEach(k => era[k] = lidoModulo(k));
+  mudar(); render();
+  document.querySelectorAll('[data-tog]').forEach(t => {
+    const k = t.dataset.tog, i = t.closest('li')?.querySelector('.mini i'); if (!i) return;
+    const novo = i.style.width; if (antes[k] === undefined || antes[k] === novo) return;
+    i.style.transition = 'none'; i.style.width = antes[k]; i.offsetWidth;
+    i.style.transition = 'width .5s cubic-bezier(.3,.8,.3,1)'; i.style.width = novo;
+    if (alvos.includes(+k) && era[k] !== lidoModulo(+k)) { t.classList.remove('pop'); t.offsetWidth; t.classList.add('pop'); }
+  });
+}
+
+/* ---------- 2. Matéria (só leitura) ---------- */
+function materia() {
+  return `${seletor()}
+    <div class="titulo linhatit"><div><h1>Matéria</h1><p>Leia no seu ritmo, sem perguntas.</p></div>${botaoTodos(tudoLido(), 'todosmat')}</div>
+    ${listaModulos('ler',
+      (m, k) => { const l = lidoModulo(k), min = Math.max(1, Math.round(m.blocos.reduce((a, b) => a + palavras(b), 0) / 180));
+        return `${m.blocos.length} ${m.blocos.length === 1 ? 'bloco' : 'blocos'} · ${min} min de leitura${l === 100 ? ' · lido' : l ? ` · ${l}% lido` : ''}`; },
+      () => '<span class="espaco"></span>',
+      (m, k) => `<div class="mini"><i style="width:${lidoModulo(k)}%"></i></div>`,
+      (m, k) => { const on = lidoModulo(k) === 100;
+        return `<button class="tog ${on ? 'on' : ''}" data-tog="${k}" aria-pressed="${on}" aria-label="${on ? 'Desmarcar' : 'Marcar'} módulo ${k + 1} como lido" title="${on ? 'Desmarcar como lido' : 'Marcar como lido'}">${on ? check : '<i class="circ"></i>'}</button>`; })}`;
+}
+
+function leitura(mi) {
+  const m = mat.modulos[mi];
+  const prox = mat.modulos.findIndex((x, k) => k > mi && temConteudo(x));
+  const ant = mat.modulos.map((x, k) => k).filter(k => k < mi && temConteudo(mat.modulos[k])).pop() ?? -1;
+  return `<div class="lertopo"><div class="subtopo">${voltarBtn}<div class="t">Módulo ${mi + 1} de ${mat.modulos.length}</div></div>
+      <div class="lerbarra"><div class="qbarra"><b id="lerpct" style="width:${lidoModulo(mi)}%"></b></div><span id="lertxt">${textoLidos(mi)}</span></div></div>
+    <div class="leitura">
+      <div class="cap">Módulo ${mi + 1} · ${esc(mat.titulo)}</div>
+      <h1>${esc(m.titulo)}</h1>
+      ${m.blocos.map((b, n) => `<article class="bloco" data-bloco="${b.id}">
+        <h2><small>${n + 1}</small>${fmt(b.titulo)}</h2>
+        ${b.texto.map(paragrafo).join('')}
+        <button class="lido ${P.lido[`${chaveMod(mi)}/${b.id}`] ? 'on' : ''}" data-fim="${b.id}">${rotuloLido(P.lido[`${chaveMod(mi)}/${b.id}`])}</button>
+      </article>`).join('')}
+      <div class="fixo navmod">
+        ${ant >= 0 ? `<button class="btn ghost" data-ler="${ant}" aria-label="Módulo anterior: ${esc(mat.modulos[ant].titulo)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Módulo ${ant + 1}</button>`
+                   : `<button class="btn ghost" id="voltarfim">Lista</button>`}
+        ${prox >= 0 ? `<button class="btn" data-ler="${prox}" aria-label="Próximo módulo: ${esc(mat.modulos[prox].titulo)}">Módulo ${prox + 1} ${flecha}</button>`
+                    : `<button class="btn" id="voltarfim2">Concluir ${check}</button>`}
+      </div>
+    </div>`;
+}
+function definirLidoModulo(mi, on) {
+  mat.modulos[mi].blocos.forEach(b => { const k = `${chaveMod(mi)}/${b.id}`; if (on) P.lido[k] = true; else delete P.lido[k]; });
+  salvar();
+}
+const modulosComTexto = () => mat.modulos.map((m, k) => k).filter(k => temConteudo(mat.modulos[k]));
+const tudoLido = () => modulosComTexto().every(k => lidoModulo(k) === 100);
+const iconeTodos = on => on
+  ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12.5 4 4 8-9M10 16.5l1 0M12 15.5l8-9"/></svg>`
+  : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12.5 4 4 8-9M12 15.5l8-9"/></svg>`;
+const botaoTodos = (on, id) => `<button class="todos ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}">${iconeTodos(on)}<span>${on ? 'Desmarcar tudo' : 'Marcar tudo'}</span></button>`;
+const rotuloLido = on => on ? `${check}<span>Lido</span>` : `<i class="circ"></i><span>Marcar como lido</span>`;
+const textoLidos = mi => { const m = mat.modulos[mi], n = m.blocos.filter(b => P.lido[`${chaveMod(mi)}/${b.id}`]).length;
+  return `${n} de ${m.blocos.length} lidos`; };
+function marcarLeitura(mi) {
+  const desmarcados = new Set();   // o que a pessoa desmarcou não volta a marcar sozinho nesta leitura
+  const atualizar = () => { $('#lerpct').style.width = lidoModulo(mi) + '%'; $('#lertxt').textContent = textoLidos(mi);
+  };
+  const definir = (el, on, auto) => {
+    const k = `${chaveMod(mi)}/${el.dataset.fim}`;
+    if (on) P.lido[k] = true; else delete P.lido[k];
+    salvar();
+    el.classList.toggle('on', on); el.innerHTML = rotuloLido(on);
+    if (on && auto) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    atualizar();
+  };
+  document.querySelectorAll('[data-fim]').forEach(el => el.onclick = () => {
+    const on = !el.classList.contains('on');
+    if (!on) desmarcados.add(el.dataset.fim); else desmarcados.delete(el.dataset.fim);
+    definir(el, on, false);
+  });
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.target.classList.contains('on') || desmarcados.has(e.target.dataset.fim)) return;
+    definir(e.target, true, true);
+  }), { threshold: 1, rootMargin: '0px 0px -90px 0px' });
+  document.querySelectorAll('[data-fim]').forEach(el => io.observe(el));
+}
+
+/* ---------- 3. Quizzes (só perguntas) ---------- */
+const FILTROS = { 'Todos': null, 'Certo ou Errado': 'ce', 'Múltipla escolha': 'multipla', 'Lacuna': 'lacuna' };
+let filtro = 'Todos';
+const filtrar = qs => FILTROS[filtro] ? qs.filter(q => q.tipo === FILTROS[filtro]) : qs;
+function quizzes() {
+  const todas = filtrar(todasQuestoes());
+  return `${seletor()}
+    <div class="titulo"><h1>Quizzes</h1><p>Só perguntas, para treinar.</p></div>
+    <div class="filtros" role="group" aria-label="Tipo de questão">${Object.keys(FILTROS)
+      .map(f => `<button aria-pressed="${f === filtro}" data-f="${f}">${f}</button>`).join('')}</div>
+    <section class="atual" style="margin-top:18px">
+      <div class="rotulo">Quiz misto</div>
+      <h2>${Math.min(10, todas.length)} questões sorteadas da matéria toda</h2>
+      <div class="info" style="margin-top:6px">${todas.length} questões disponíveis${filtro !== 'Todos' ? ` de ${filtro}` : ''} · cerca de 5 min</div>
+      <button class="btn" id="misto" ${todas.length ? '' : 'disabled'}>Começar quiz misto ${flecha}</button>
+    </section>
+    <div class="secao"><h3>Por módulo</h3></div>
+    ${listaModulos('quizmod',
+      (m, k) => { const n = filtrar(questoesDoModulo(k)).length, s = statsModulo(k);
+        return `${n} questões · ${Math.max(1, Math.ceil(n / 2))} min${s.feitas ? ` · ${pctDe(s.certas, s.feitas)}% de acerto` : ''}`; },
+      (m, k) => { const s = statsModulo(k);
+        return s.feitas && s.feitas === s.total ? `<span class="selo">${check} Feito</span>` : `<span class="pill">${s.feitas ? 'Continuar' : 'Praticar'}</span>`; })}`;
+}
+
+/* ---------- 4. Desempenho ---------- */
+function desempenho() {
+  const qs = todasQuestoes(), r = qs.filter(q => P.resp[q.id]);
+  if (!r.length) return `${seletor()}
+    <div class="titulo"><h1>Desempenho</h1><p>Seu progresso nesta matéria.</p></div>
+    <div class="vaziobox"><b>Nada por aqui ainda</b>Responda alguns quizzes e seu acerto, tempo e pontos fracos aparecem aqui.</div>`;
+  const certas = r.filter(q => P.resp[q.id].ok).length, min = Math.round(P.tempo / 60000);
+  const mods = mat.modulos.map((m, k) => ({ m, k, s: statsModulo(k) })).filter(x => x.s.feitas);
+  const conc = {};
+  r.forEach(q => { const c = conc[q.conceito.id + q.mi] ||= { q, erros: 0, n: 0 }; c.n++; if (!P.resp[q.id].ok) c.erros++; });
+  const fracos = Object.values(conc).filter(c => c.erros).sort((a, b) => b.erros / b.n - a.erros / a.n).slice(0, 3);
+  return `${seletor()}
+    <div class="titulo"><h1>Desempenho</h1><p>${progressoMateria(mat)}% das questões da matéria respondidas.</p></div>
+    <div class="grande">${anel(pctDe(certas, r.length), 150, 34)}<div class="info" style="margin-top:6px">Acerto geral</div></div>
+    <div class="numeros">
+      <div><small>Tempo</small><b>${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m</b></div>
+      <div><small>Respondidas</small><b>${r.length}</b></div>
+      <div><small>Acertos</small><b>${certas}</b></div>
+    </div>
+    <div class="secao"><h3>Por módulo</h3><small>Só os que você já praticou.</small></div>
+    <div class="barras">${mods.map(x => { const p = pctDe(x.s.certas, x.s.feitas);
+      return `<div><div class="l"><b>${esc(x.m.titulo)}</b><span>${p}%</span></div><div class="t"><i style="width:${p}%"></i></div></div>`; }).join('')}</div>
+    ${fracos.length ? `<div class="secao"><h3>Onde você mais erra</h3></div>
+    <ul class="lista">${fracos.map((c, n) => `<li><button class="item" data-treinar="${n}"><div class="txt"><b>${fmt(c.q.conceito.nome)}</b><span class="sub">Módulo ${c.q.mi + 1} · errou ${c.erros} de ${c.n}</span></div><span class="pill">Treinar</span></button></li>`).join('')}</ul>` : ''}
+    <button class="zerar" id="zerar">Zerar meu progresso</button>`;
+}
+desempenho.fracos = () => {
+  const r = todasQuestoes().filter(q => P.resp[q.id]), conc = {};
+  r.forEach(q => { const c = conc[q.conceito.id + q.mi] ||= { q, erros: 0, n: 0 }; c.n++; if (!P.resp[q.id].ok) c.erros++; });
+  return Object.values(conc).filter(c => c.erros).sort((a, b) => b.erros / b.n - a.erros / a.n).slice(0, 3);
+};
+
+/* =========================== QUIZ e SESSÃO =========================== */
+const TIPO = { ce: 'Certo ou Errado', multipla: 'Múltipla escolha', lacuna: 'Complete a lacuna' };
+let Q = null; // quiz ou sessão em andamento. Q.passos: { q, rot } | { ler: bloco }
+
+function iniciarQuiz(lista, titulo) {
+  if (!lista.length) return aviso('Não há questões desse tipo aqui.');
+  Q = { modo: 'quiz', passos: lista.map(q => ({ q })), titulo, i: 0, certas: 0, erradas: [], inicio: Date.now(), usados: new Set(lista.map(q => q.id)) };
+  tela = { quiz: true }; render();
+}
+
+/* ---------- Aprendizado Dinâmico: o módulo inteiro num fluxo só ----------
+   texto 1 → pergunta sobre o texto 1
+   texto 2 → pergunta sobre os textos 1 e 2
+   texto 3 → pergunta sobre os textos 1 a 3 … até fechar o módulo.
+   Só Certo/Errado e múltipla escolha.                                     */
+function iniciarSessao(mi) {
+  const m = mat.modulos[mi], blocos = m.blocos;
+  const todas = questoesDoModulo(mi).filter(q => q.tipo === 'ce' || q.tipo === 'multipla');
+  const usados = new Set(), vezes = {}, passos = [];
+  let ultimoBloco = null;
+  blocos.forEach((b, j) => {
+    passos.push({ ler: b });
+    // escolhe um dos textos já lidos (1..j+1), preferindo os menos perguntados e sem repetir o anterior
+    const lidos = blocos.slice(0, j + 1).filter(x => todas.some(q => q.bloco.id === x.id && !usados.has(q.id)));
+    if (!lidos.length) return;
+    const min = Math.min(...lidos.map(x => vezes[x.id] || 0));
+    let cand = embaralhar(lidos.filter(x => (vezes[x.id] || 0) <= min + 1));
+    if (cand.length > 1) cand = cand.filter(x => x !== ultimoBloco);
+    const bq = j === 0 ? b : cand[0];
+    const q = embaralhar(todas.filter(q => q.bloco.id === bq.id && !usados.has(q.id)))[0];
+    if (!q) return;
+    usados.add(q.id); vezes[bq.id] = (vezes[bq.id] || 0) + 1; ultimoBloco = bq;
+    passos.push({ q, rot: j === 0 ? 'Sobre o texto 1' : j === 1 ? 'Sobre os textos 1 e 2' : `Sobre os textos 1 a ${j + 1}` });
+  });
+  Q = { modo: 'sessao', mi, s: 0, blocos, passos, titulo: `Módulo ${mi + 1}`, i: 0, certas: 0, erradas: [], inicio: Date.now(), usados };
+  tela = { quiz: true }; render(); scrollTo(0, 0);
+}
+function proximaSessao() { return 0; }
+
+const nPerguntas = () => Q.passos.filter(p => p.q).length;
+function telaQuiz() {
+  if (Q.i >= Q.passos.length) return telaResultado();
+  const passo = Q.passos[Q.i];
+  const topo = `<div class="subtopo">${voltarBtn}<div class="t">${Q.modo === 'sessao' ? esc(Q.titulo) : `Questão ${Q.i + 1} de ${Q.passos.length}`}</div></div>
+    <div class="qbarra"><b style="width:${pctDe(Q.i, Q.passos.length)}%"></b></div>`;
+  if (passo.ler) {
+    const b = passo.ler, n = Q.blocos.indexOf(b);
+    return `${topo}<span class="qtag leia">Leia · texto ${n + 1} de ${Q.blocos.length}</span>
+      <article class="bloco sessao"><h2>${fmt(b.titulo)}</h2>${b.texto.map(paragrafo).join('')}</article>
+      <div class="fixo"><button class="btn" id="prox">Li, continuar ${flecha}</button></div>`;
+  }
+  const q = passo.q;
+  let corpo = '';
+  const cod = q.codigo ? codigoBloco(q.codigo) : '';
+  if (q.tipo === 'ce') {
+    corpo = `<div class="enun">${fmt(q.enunciado)}</div>${cod}
+      <div class="opcoes ce">
+        <button class="op" data-r="C"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--roxo)" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Certo</button>
+        <button class="op" data-r="E"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--roxo)" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></svg>Errado</button>
+      </div>`;
+  } else if (q.tipo === 'multipla') {
+    Q.ordem = embaralhar(q.opcoes.map((t, k) => k));
+    corpo = `<div class="enun">${fmt(q.enunciado)}</div>${cod}<div class="opcoes">${Q.ordem.map((k, n) =>
+      `<button class="op" data-r="${k}"><span class="k">${'ABCDE'[n]}</span><span>${fmt(q.opcoes[k])}</span></button>`).join('')}</div>`;
+  } else {
+    const [a, b = ''] = q.enunciado.split('___');
+    corpo = q.opcoes
+      ? `<div class="enun">${fmt(a)}<span class="lac" id="lac">&nbsp;</span>${fmt(b)}</div>${cod}
+         <div class="chips opcoes">${embaralhar(q.opcoes).map(o => `<button class="op" data-r="${esc(o)}">${fmt(o)}</button>`).join('')}</div>`
+      : `<form id="lacf"><div class="enun">${fmt(a)}<input id="laci" autocomplete="off" autocapitalize="off" aria-label="Resposta">${fmt(b)}</div>${cod}
+         <button class="btn">Verificar</button></form>`;
+  }
+  return `${topo}
+    ${passo.rot ? `<div class="qrot">${fmt(passo.rot)}</div>` : ''}
+    <span class="qtag">${TIPO[q.tipo]}</span>
+    <div id="qcorpo">${corpo}</div>
+    <div id="qfb"></div>`;
+}
+function ligarQuiz() {
+  const passo = Q.passos[Q.i]; if (!passo) return;
+  const avancar = () => { Q.i++; render(); scrollTo(0, 0); };
+  if (!passo.q) {
+    // Lido é marcador pessoal do usuário: a sessão não marca nada.
+    $('#prox').onclick = avancar; return;
+  }
+  const q = passo.q;
+  let respondida = false;
+  const responder = (ok, botao) => {
+    if (respondida) return; respondida = true;
+    P.resp[q.id] = { ok, n: ((P.resp[q.id] || {}).n || 0) + 1 }; salvar();
+    if (ok) Q.certas++; else Q.erradas.push(q);
+    document.querySelectorAll('#qcorpo .op').forEach(b => {
+      b.disabled = true;
+      const r = b.dataset.r, certa = q.tipo === 'ce' ? r === q.resposta : q.tipo === 'multipla' ? +r === q.resposta : q.aceitas.some(x => norm(x) === norm(r));
+      if (certa) b.classList.add('certa');
+    });
+    if (botao && !ok) botao.classList.add('errada');
+    const certaTxt = q.tipo === 'ce' ? (q.resposta === 'C' ? 'Certo' : 'Errado') : q.tipo === 'multipla' ? q.opcoes[q.resposta] : q.aceitas[0];
+    const ultimo = Q.i + 1 >= Q.passos.length;
+    $('#qfb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">
+        <h3>${ok ? check + ' Resposta correta!' : xis + ' Não foi dessa vez'}</h3>
+        ${ok ? '' : `<p><b>Resposta:</b> ${fmt(certaTxt)}</p>`}
+        <p>${fmt(q.explicacao)}</p>
+        <div class="fonte"><b>Está no texto${Q.modo === 'sessao' ? ` · ${esc(q.bloco.titulo)}` : ''}</b>“${fmt(q.fonte || q.conceito.fonte)}”</div>
+      </div>
+      <div class="fixo"><button class="btn" id="prox">${ultimo ? 'Ver resultado' : 'Continuar'} ${flecha}</button></div>`;
+    $('#prox').onclick = avancar;
+    $('#prox').focus({ preventScroll: true });
+    $('#qfb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  document.querySelectorAll('#qcorpo .op').forEach(b => b.onclick = () => {
+    const r = b.dataset.r;
+    if (q.tipo === 'lacuna') { $('#lac').innerHTML = fmt(r); }
+    const ok = q.tipo === 'ce' ? r === q.resposta : q.tipo === 'multipla' ? +r === q.resposta : q.aceitas.some(x => norm(x) === norm(r));
+    responder(ok, b);
+  });
+  const f = $('#lacf');
+  if (f) f.onsubmit = e => {
+    e.preventDefault(); const v = $('#laci').value; if (!v.trim()) return $('#laci').focus();
+    $('#laci').readOnly = true; f.querySelector('.btn').remove();
+    responder(q.aceitas.some(x => norm(x) === norm(v)));
+  };
+}
+function telaResultado() {
+  if (!Q.fim) {
+    Q.fim = true; P.tempo += Date.now() - Q.inicio;
+    if (Q.modo === 'sessao') { const k = chaveMod(Q.mi); P.sessoes[k] = Math.max(P.sessoes[k] || 0, Q.s + 1); }
+    salvar();
+  }
+  const n = nPerguntas(), p = pctDe(Q.certas, n), seg = Math.round((Date.now() - Q.inicio) / 1000);
+  const sessao = Q.modo === 'sessao';
+  let botoes;
+  if (sessao) {
+    const proxMod = mat.modulos.findIndex((x, k) => k > Q.mi && temConteudo(x));
+    botoes = proxMod >= 0 ? `<button class="btn" id="seguinte" data-mod="${proxMod}">Começar o Módulo ${proxMod + 1} ${flecha}</button>` : '';
+  } else botoes = Q.erradas.length ? `<button class="btn" id="refazer">Refazer as ${Q.erradas.length} erradas</button>` : '';
+  return `<div class="subtopo">${voltarBtn}<div class="t">${esc(Q.titulo)}</div></div>
+    <div class="res">
+      <h1>${sessao ? 'Módulo concluído!' : 'Resultado'}</h1>
+      <div class="grande" style="margin-top:0">${anel(p, 150, 34)}</div>
+      <div class="info">${Q.certas} de ${n} acertos</div>
+      <div class="frase">${p === 100 ? 'Gabaritou!' : p >= 70 ? 'Muito bem!' : p >= 50 ? 'Bom começo, vale revisar.' : 'Vale reler a matéria e tentar de novo.'}</div>
+      <div class="numeros"><div><small>Tempo</small><b>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</b></div><div><small>${sessao ? 'Textos' : 'Certas'}</small><b>${sessao ? Q.blocos.length : Q.certas}</b></div><div><small>Erradas</small><b>${Q.erradas.length}</b></div></div>
+      ${botoes}
+      <button class="btn ghost" id="sair">${sessao ? 'Voltar ao início' : 'Voltar'}</button>
+    </div>`;
+}
+
+/* =========================== NAVEGAÇÃO =========================== */
+const ABAS = { dinamico, materia, quizzes, desempenho };
+let tela = {}; // { ler: mi } ou { quiz: true } quando há uma sub-tela aberta
+function abaAtual() { const a = location.hash.slice(1); return ABAS[a] ? a : 'dinamico'; }
+function fecharSub() { tela = {}; Q = null; render(); }
+
+function render() {
+  const aba = abaAtual();
+  let html;
+  if (tela.quiz) html = telaQuiz();
+  else if (tela.ler != null) html = leitura(tela.ler);
+  else html = ABAS[aba]();
+  $('#pagina').innerHTML = html;
+  document.querySelector('.app').classList.toggle('foco', !!tela.quiz);
+  document.querySelectorAll('#nav button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ligar();
+}
+function ligar() {
+  const on = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el));
+  on('#trocar', abrirFolha);
+  on('#voltar', fecharSub);
+  on('#voltarfim', fecharSub);
+  on('#voltarfim2', fecharSub);
+  on('#sessao', el => iniciarSessao(+el.dataset.mod, proximaSessao(+el.dataset.mod)));
+  on('[data-din]', el => iniciarSessao(+el.dataset.din, proximaSessao(+el.dataset.din)));
+  on('#seguinte', el => el.dataset.mod ? iniciarSessao(+el.dataset.mod, proximaSessao(+el.dataset.mod)) : iniciarSessao(Q.mi, Q.s + 1));
+  on('[data-tog]', el => { const k = +el.dataset.tog; animarLista(() => definirLidoModulo(k, lidoModulo(k) < 100), [k]); });
+  on('#todosmat', () => { const on = !tudoLido(); animarLista(() => modulosComTexto().forEach(k => definirLidoModulo(k, on)), modulosComTexto()); });
+  on('[data-ler]', el => { tela = { ler: +el.dataset.ler }; render(); scrollTo(0, 0); });
+  on('[data-f]', el => { filtro = el.dataset.f; render(); });
+  on('[data-quizmod]', el => { const k = +el.dataset.quizmod;
+    iniciarQuiz(filtrar(questoesDoModulo(k)), `Módulo ${k + 1}`); scrollTo(0, 0); });
+  on('#misto', () => { iniciarQuiz(embaralhar(filtrar(todasQuestoes())).slice(0, 10), 'Quiz misto'); scrollTo(0, 0); });
+  on('[data-treinar]', el => { const c = desempenho.fracos()[+el.dataset.treinar];
+    iniciarQuiz(embaralhar(questoesDoModulo(c.q.mi).filter(q => q.conceito.id === c.q.conceito.id)), c.q.conceito.nome); });
+  on('#refazer', () => iniciarQuiz(embaralhar([...new Set(Q.erradas)]), 'Refazer erradas'));
+  on('#sair', fecharSub);
+  on('#zerar', el => {
+    if (el.dataset.ok) { P = vazio(); salvar(); aviso('Progresso zerado.'); render(); }
+    else { el.dataset.ok = 1; el.textContent = 'Toque de novo para confirmar'; }
+  });
+  if (tela.quiz) ligarQuiz();
+  if (tela.ler != null) marcarLeitura(tela.ler);
+}
+
+/* ---------- escolher matéria ---------- */
+function abrirFolha() {
+  $('#folha').innerHTML = `<div class="puxador"></div><h3>Escolher matéria</h3>
+    <ul class="lista">${MATERIAS.map(x => `<li><button class="item ${x === mat ? 'sel' : ''}" data-m="${x.id}">
+      <div class="txt"><b>${esc(x.titulo)}</b><span class="sub">${x.modulos.length} ${x.modulos.length === 1 ? 'módulo' : 'módulos'} · ${todasQuestoes(x).length} questões · ${progressoMateria(x)}% respondido</span></div>
+      ${x === mat ? `<span class="selo">${check} Atual</span>` : seta}</button></li>`).join('')}
+      <li><button class="item add" id="addmat">+ Adicionar matéria</button></li></ul>`;
+  $('#folha').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mat = MATERIAS.find(x => x.id === b.dataset.m); fecharFolha(); tela = {}; render(); });
+  $('#addmat').onclick = () => aviso('Adicionar matéria fica para uma próxima parte.');
+  $('#veu').classList.add('on'); $('#folha').classList.add('on');
+}
+function fecharFolha() { $('#veu').classList.remove('on'); $('#folha').classList.remove('on'); }
+$('#veu').onclick = fecharFolha;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharFolha(); });
+
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  tela = {}; Q = null; history.replaceState(null, '', '#' + b.dataset.aba); render(); scrollTo(0, 0);
+});
+window.addEventListener('hashchange', () => { tela = {}; render(); });
+/* =========================== PWA: instalar no celular =========================== */
+let pedidoInstalar = null;                       // evento do Chrome/Android para abrir o "instalar"
+const CHAVE_INST = 'quequiz:instalar:fechado';
+const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function cardInstalar() {
+  if (instalado() || localStorage.getItem(CHAVE_INST)) return '';
+  return `<section class="instalar" aria-label="Instalar o app">
+      <img src="icones/icone-192.png" alt="" width="48" height="48">
+      <div class="txt"><b>Instale o QueQuiz</b><span>Abre como app, em tela cheia, e funciona sem internet.</span></div>
+      <div class="acoes"><button class="btn" id="instalar">${pedidoInstalar ? 'Instalar' : 'Como instalar'}</button>
+      <button class="fechar" id="instfechar" aria-label="Agora não">Agora não</button></div>
+    </section>`;
+}
+function passosInstalar() {
+  const ic = d => `<span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+  const comp = ic('<path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>');
+  const menu = ic('<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>');
+  const android = /android/i.test(navigator.userAgent);
+  const local = !location.protocol.startsWith('http');
+  let titulo, passos;
+  if (ehIOS()) { titulo = 'Instalar no iPhone'; passos = [
+    `No Safari, toque em <b>Compartilhar</b> ${comp} na barra de baixo.`,
+    'Role e toque em <b>Adicionar à Tela de Início</b>.',
+    'Toque em <b>Adicionar</b>. O QueQuiz aparece junto dos seus apps.'];
+  } else if (android) { titulo = 'Instalar no Android'; passos = [
+    `No Chrome, toque no menu ${menu} no canto de cima.`,
+    'Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).',
+    'Confirme. O QueQuiz aparece junto dos seus apps.'];
+  } else { titulo = 'Instalar no computador'; passos = [
+    'No Chrome ou no Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço.',
+    `Ou abra o menu ${menu} e escolha <b>Instalar QueQuiz</b> (no Edge: <b>Aplicativos → Instalar este site como aplicativo</b>).`,
+    'Confirme. O QueQuiz abre numa janela própria.'];
+  }
+  $('#folha').innerHTML = `<div class="puxador"></div><h3>${titulo}</h3>
+    ${local ? '<p class="nota">Você abriu o arquivo direto do computador. Para instalar, o QueQuiz precisa estar publicado num endereço <b>https</b> (por exemplo, GitHub Pages). Aberto assim, o navegador não deixa instalar.</p>' : ''}
+    <ol class="passos">${passos.map(x => `<li>${x}</li>`).join('')}</ol>
+    <button class="btn" id="instok">Entendi</button>`;
+  $('#instok').onclick = fecharFolha;
+  $('#veu').classList.add('on'); $('#folha').classList.add('on');
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('#instfechar')) { localStorage.setItem(CHAVE_INST, '1'); render(); }
+  else if (e.target.closest('#instalar')) {
+    if (!pedidoInstalar) return passosInstalar();
+    pedidoInstalar.prompt();
+    const { outcome } = await pedidoInstalar.userChoice;
+    pedidoInstalar = null; if (outcome === 'accepted') aviso('Instalando o QueQuiz…'); render();
+  }
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!tela.quiz && tela.ler == null) render(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; render(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+render();
+
+</script>
+</body>
+</html>
