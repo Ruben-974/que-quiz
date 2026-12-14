@@ -1,6 +1,6 @@
 /* QueQuiz: service worker. Guarda o app para abrir sem internet. */
-const VERSAO = 'quequiz-1707100cb4';
-const APP = ['./tela-principal.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/icone-maskable-512.png', './icones/apple-180.png', './icones/icone-32.png'];
+const VERSAO = 'quequiz-ce91df7189';
+const APP = ['./', './index.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/icone-maskable-512.png', './icones/apple-180.png', './icones/icone-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
@@ -14,8 +14,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // páginas: tenta a rede (versão nova) e cai no cache sem internet
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSAO).then(x => x.put('./tela-principal.html', c)); return r; })
-      .catch(() => caches.match('./tela-principal.html')));
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSAO).then(x => x.put('./index.html', c)); return r; })
+      .catch(() => caches.match('./index.html')));
     return;
   }
   // resto (ícones, fontes do Google): cache primeiro, atualiza por trás

@@ -1186,7 +1186,7 @@ document.addEventListener('click', async e => {
     if (!pedidoInstalar) return passosInstalar();
     pedidoInstalar.prompt();
     const { outcome } = await pedidoInstalar.userChoice;
-    pedidoInstalar = null; if (outcome === 'accepted') aviso('Instalando o QueQuiz…'); render();
+    pedidoInstalar = null; if (outcome === 'accepted') { localStorage.setItem(CHAVE_INST, '1'); aviso('Instalando o QueQuiz…'); } render();
   }
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!tela.quiz && tela.ler == null) render(); });

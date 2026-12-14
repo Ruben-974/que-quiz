@@ -3,7 +3,7 @@
   "short_name": "QueQuiz",
   "description": "Estude para concursos lendo e respondendo: o Aprendizado Dinâmico.",
   "lang": "pt-BR",
-  "start_url": "./tela-principal.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
