@@ -111,7 +111,7 @@ main{padding:18px 22px 110px}
 .item.add{border-style:dashed;color:var(--roxo);justify-content:center;min-height:56px;font-weight:600}
 
 /* barra de navegação */
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--tela);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--tela);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:5}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--suave);min-height:52px;padding-top:4px;position:relative;text-align:center;line-height:1.2}
 nav button[aria-current=page]{color:var(--roxo);font-weight:600}
 nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--roxo);position:absolute;bottom:-4px}
@@ -265,12 +265,46 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .passos .ic{display:inline-grid;place-items:center;vertical-align:-4px;color:var(--roxo)}
 @media (min-width:768px){.instalar{grid-template-columns:48px 1fr auto}.instalar .acoes{grid-column:auto}}
 
+body:has(.app.foco) .toast{bottom:120px}
+/* aba Configurações */
+.cfg-h{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:26px 0 8px}
+.cfg{border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.cfg-l{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px}
+.cfg-l + .cfg-l,.cfg-amostra + .cfg-l{border-top:1px solid var(--linha)}
+.cfg-l .txt{flex:1;min-width:0}
+.cfg-l b{display:block;font-size:15px;font-weight:600}
+.cfg-l span{display:block;font-size:13px;color:var(--suave)}
+.cfg-in{font:inherit;width:140px;max-width:45%;border:1px solid var(--linha);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--texto)}
+.cfg-in:focus{outline:2px solid var(--roxo);border-color:var(--roxo)}
+.cfg-bt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;background:var(--lavanda);color:var(--roxo);font-weight:600;font-size:14px;cursor:pointer}
+.cfg-bt:hover{background:#dfdcf8}
+.cfg-bt.perigo{background:var(--errobg);color:var(--erro)}
+.cfg-bt.perigo.conf{background:var(--erro);color:#fff}
+.cfg-amostra{margin:0 16px 14px;padding:12px 14px;background:#f7f6fd;border-radius:12px;font-size:var(--fonte-leitura);line-height:1.6;text-align:justify;hyphens:auto}
+.seg{display:flex;background:#f1f0fb;border-radius:99px;padding:3px}
+.seg button{min-width:44px;min-height:38px;border-radius:99px;color:var(--suave);font-weight:600}
+.seg .f-p{font-size:13px}.seg .f-m{font-size:16px}.seg .f-g{font-size:19px}
+.seg button[aria-checked=true]{background:var(--tela);color:var(--roxo);box-shadow:0 1px 4px rgba(60,50,140,.15)}
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:#d6d3ea;position:relative;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:var(--roxo)}
+.sw.on i{transform:translateX(20px)}
+.cfg-sobre{text-align:center;color:var(--suave);font-size:13px;margin:26px 0 0}
+/* preferências de leitura */
+:root{--fonte-leitura:17px}
+:root[data-fonte=p]{--fonte-leitura:15px}
+:root[data-fonte=g]{--fonte-leitura:20px}
+.bloco p{font-size:var(--fonte-leitura)}
+.semjustificar .bloco p,.semjustificar .fb p,.semjustificar .fonte,.semjustificar .cfg-amostra{text-align:left;hyphens:manual;-webkit-hyphens:manual}
+
 /* ===================== RESPONSIVO (mobile first) =====================
    até 767px: celular (padrão acima)
    768px+   : tablet, barra de navegação vira trilho na lateral
    1100px+  : computador, barra lateral com marca e rótulos ao lado      */
 .marca{display:none}
+nav .longo{display:none}
 @media (min-width:768px){
+  .cfg{max-width:640px}
   body{background:var(--fundo)}
   .app{padding-left:96px;background:transparent}
   main{max-width:860px;margin:0 auto;padding:32px 40px 56px;min-height:100vh;background:var(--tela)}
@@ -302,6 +336,8 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
   .toast{bottom:32px;margin-left:48px}
 }
 @media (min-width:1100px){
+  nav .longo{display:inline}
+  nav .curto{display:none}
   .app{padding-left:232px}
   nav{width:232px;padding:24px 16px;gap:4px}
   .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--texto);padding:4px 12px 22px;letter-spacing:-.01em}
@@ -323,6 +359,7 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
     <button data-aba="materia"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2.5-1.5-5.5-2-9-1.5v14c3.5-.5 6.5 0 9 1.5 2.5-1.5 5.5-2 9-1.5v-14c-3.5-.5-6.5 0-9 1.5zM12 6v14"/></svg>Matéria</button>
     <button data-aba="quizzes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="13" height="16" rx="2"/><path d="M7 21h12V7"/><path d="M8.5 8.5a2 2 0 1 1 2.5 1.9V12M10.5 14.5v.01"/></svg>Quizzes</button>
     <button data-aba="desempenho"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M4 16l5-5 4 3 7-7M15 7h5v5"/></svg>Desempenho</button>
+    <button data-aba="config"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="curto">Ajustes</span><span class="longo">Configurações</span></button>
   </nav>
 </div>
 <div class="veu" id="veu"></div>
@@ -653,7 +690,15 @@ const MATERIAS = [
 /* =====================================================================
    MOTOR. Não precisa mexer aqui para trocar de matéria.
    ===================================================================== */
-const NOME = "Israel";
+/* ---------- configurações (salvas no navegador) ---------- */
+const CHAVE_CFG = "quequiz:config:v1";
+const CFG_PADRAO = { nome: "Israel", fonte: "m", justificar: true, tipos: { ce: true, multipla: true } };
+let C = (() => { try { const c = JSON.parse(localStorage.getItem(CHAVE_CFG)); return c ? { ...CFG_PADRAO, ...c, tipos: { ...CFG_PADRAO.tipos, ...(c.tipos || {}) } } : structuredClone(CFG_PADRAO); } catch { return structuredClone(CFG_PADRAO); } })();
+const salvarCfg = () => { try { localStorage.setItem(CHAVE_CFG, JSON.stringify(C)); } catch {} aplicarCfg(); };
+function aplicarCfg() {
+  const r = document.documentElement;
+  r.dataset.fonte = C.fonte; r.classList.toggle('semjustificar', !C.justificar);
+}
 const CHAVE = "quequiz:progresso:v1";   // progresso salvo no navegador
 
 /* ---------- progresso (começa zerado) ---------- */
@@ -763,7 +808,7 @@ function dinamico() {
   let i = com.find(k => !feito(k)); if (i == null) i = com[0];
   const a = ms[i], minutos = m => Math.max(1, Math.round(m.blocos.reduce((x, b) => x + palavras(b), 0) / 180 + m.blocos.length * 0.5));
   return `${seletor()}
-    <div class="titulo"><h1>Olá, ${esc(NOME)}!</h1><p>Aprendizado Dinâmico: lê um texto, responde, lê o próximo.</p></div>
+    <div class="titulo"><h1>Olá${C.nome.trim() ? `, ${esc(C.nome.trim())}` : ''}!</h1><p>Aprendizado Dinâmico: lê um texto, responde, lê o próximo.</p></div>
     ${cardInstalar()}
     <section class="atual" aria-label="Módulo atual">
       <div class="rotulo">${nFeitos ? 'Continue de onde parou' : 'Comece por aqui'}</div>
@@ -944,7 +989,7 @@ function iniciarQuiz(lista, titulo) {
    Só Certo/Errado e múltipla escolha.                                     */
 function iniciarSessao(mi) {
   const m = mat.modulos[mi], blocos = m.blocos;
-  const todas = questoesDoModulo(mi).filter(q => q.tipo === 'ce' || q.tipo === 'multipla');
+  const todas = questoesDoModulo(mi).filter(q => (q.tipo === 'ce' && C.tipos.ce) || (q.tipo === 'multipla' && C.tipos.multipla));
   const usados = new Set(), vezes = {}, passos = [];
   let ultimoBloco = null;
   blocos.forEach((b, j) => {
@@ -1075,8 +1120,69 @@ function telaResultado() {
     </div>`;
 }
 
+
+/* ---------- 5. Configurações ---------- */
+const sw = (id, on, rot) => `<button class="sw ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${rot}"><i></i></button>`;
+function config() {
+  const linha = (t, d, dir) => `<div class="cfg-l"><div class="txt"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${dir}</div>`;
+  const tam = [['p', 'Pequeno'], ['m', 'Médio'], ['g', 'Grande']];
+  return `<div class="titulo"><h1>Configurações</h1><p>Ajuste o QueQuiz do seu jeito.</p></div>
+    <h3 class="cfg-h">Perfil</h3>
+    <div class="cfg">${linha('Seu nome', 'Aparece na saudação da tela inicial.', `<input id="cfgnome" class="cfg-in" maxlength="30" value="${esc(C.nome)}" placeholder="Seu nome" autocomplete="given-name">`)}</div>
+    <h3 class="cfg-h">Leitura</h3>
+    <div class="cfg">
+      ${linha('Tamanho do texto', '', `<div class="seg" role="radiogroup" aria-label="Tamanho do texto">${tam.map(([v, n]) => `<button role="radio" aria-checked="${C.fonte === v}" data-fonte="${v}" aria-label="${n}" class="f-${v}">Aa</button>`).join('')}</div>`)}
+      <p class="cfg-amostra">Um algoritmo é uma sequência finita de passos que resolve um problema.</p>
+      ${linha('Texto justificado', 'Alinha o texto nas duas margens.', sw('cfgjust', C.justificar, 'Texto justificado'))}
+    </div>
+    <h3 class="cfg-h">Aprendizado Dinâmico</h3>
+    <div class="cfg">
+      ${linha('Certo ou Errado', 'Perguntas no estilo Cebraspe.', sw('cfgce', C.tipos.ce, 'Certo ou Errado'))}
+      ${linha('Múltipla escolha', 'Perguntas com alternativas.', sw('cfgmul', C.tipos.multipla, 'Múltipla escolha'))}
+    </div>
+    ${instalado() ? '' : `<h3 class="cfg-h">Aplicativo</h3>
+    <div class="cfg">${linha('Instalar o QueQuiz', 'Abre em tela cheia e funciona sem internet.', `<button class="cfg-bt" id="instalar">Instalar</button>`)}</div>`}
+    <h3 class="cfg-h">Seus dados</h3>
+    <div class="cfg">
+      ${linha('Salvar uma cópia', 'Baixa seu progresso num arquivo.', `<button class="cfg-bt" id="exportar">Exportar</button>`)}
+      ${linha('Restaurar uma cópia', 'Carrega um arquivo exportado antes.', `<label class="cfg-bt">Importar<input type="file" id="importar" accept="application/json,.json" hidden></label>`)}
+      ${linha('Zerar progresso', 'Apaga respostas, lidos e módulos concluídos.', `<button class="cfg-bt perigo" id="zerarcfg">Zerar</button>`)}
+    </div>
+    <p class="cfg-sobre">QueQuiz · protótipo · seus dados ficam só neste aparelho.</p>`;
+}
+function ligarConfig() {
+  const n = $('#cfgnome'); if (!n) return;
+  n.oninput = () => { C.nome = n.value; salvarCfg(); };
+  document.querySelectorAll('.seg [data-fonte]').forEach(b => b.onclick = () => { C.fonte = b.dataset.fonte; salvarCfg(); render(); });
+  $('#cfgjust').onclick = () => { C.justificar = !C.justificar; salvarCfg(); render(); };
+  const tipo = (k, outro) => () => {
+    if (C.tipos[k] && !C.tipos[outro]) return aviso('Deixe pelo menos um tipo de pergunta ligado.');
+    C.tipos[k] = !C.tipos[k]; salvarCfg(); render();
+  };
+  $('#cfgce').onclick = tipo('ce', 'multipla'); $('#cfgmul').onclick = tipo('multipla', 'ce');
+  $('#exportar').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'quequiz', versao: 1, data: new Date().toISOString(), progresso: P, config: C }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `quequiz-progresso-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); aviso('Cópia baixada.');
+  };
+  $('#importar').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.app !== 'quequiz' || !d.progresso || !d.progresso.resp) throw 0;
+      P = { ...vazio(), ...d.progresso }; salvar();
+      if (d.config) { C = { ...CFG_PADRAO, ...d.config, tipos: { ...CFG_PADRAO.tipos, ...(d.config.tipos || {}) } }; salvarCfg(); }
+      aviso('Progresso restaurado.'); render();
+    } catch { aviso('Esse arquivo não é uma cópia do QueQuiz.'); }
+  };
+  $('#zerarcfg').onclick = e => { const el = e.currentTarget;
+    if (el.dataset.ok) { P = vazio(); salvar(); aviso('Progresso zerado.'); render(); }
+    else { el.dataset.ok = 1; el.textContent = 'Confirmar'; el.classList.add('conf'); }
+  };
+}
+
 /* =========================== NAVEGAÇÃO =========================== */
-const ABAS = { dinamico, materia, quizzes, desempenho };
+const ABAS = { dinamico, materia, quizzes, desempenho, config };
 let tela = {}; // { ler: mi } ou { quiz: true } quando há uma sub-tela aberta
 function abaAtual() { const a = location.hash.slice(1); return ABAS[a] ? a : 'dinamico'; }
 function fecharSub() { tela = {}; Q = null; render(); }
@@ -1116,6 +1222,7 @@ function ligar() {
     if (el.dataset.ok) { P = vazio(); salvar(); aviso('Progresso zerado.'); render(); }
     else { el.dataset.ok = 1; el.textContent = 'Toque de novo para confirmar'; }
   });
+  if (abaAtual() === 'config' && !tela.quiz && tela.ler == null) ligarConfig();
   if (tela.quiz) ligarQuiz();
   if (tela.ler != null) marcarLeitura(tela.ler);
 }
@@ -1193,6 +1300,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido
 window.addEventListener('appinstalled', () => { pedidoInstalar = null; render(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+aplicarCfg();
 render();
 
 </script>
