@@ -1,5 +1,5 @@
 /* QueQuiz: service worker. Guarda o app para abrir sem internet. */
-const VERSAO = 'quequiz-657f95391b';
+const VERSAO = 'quequiz-85fdd8c1ac';
 const APP = ['./', './index.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/icone-maskable-512.png', './icones/apple-180.png', './icones/icone-32.png'];
 
 self.addEventListener('install', e => {

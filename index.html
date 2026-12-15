@@ -28,7 +28,20 @@
   --ok:#2f9e6e; --okbg:#e3f5ec;
   --raio:16px;
   --erro:#c8364a; --errobg:#fde8eb;
+  --suave-bg:#f7f6fd; --trilho:#e9e7f8; --hover-borda:#c3bdf0; --lavanda-hover:#dfdcf8;
+  --apagado:#b9b6d6; --nota-bg:#fff6e0; --nota-tx:#6b4e00; --codigo-tx:#4f3fb0; --ilu-linha:#b7b0ea;
+  color-scheme:light;
 }
+/* tema escuro */
+:root[data-tema=escuro]{
+  --fundo:#0d0c18; --tela:#16152a; --roxo:#7c6cf0; --roxo-escuro:#6a59e6; --lavanda:#24213f;
+  --linha:#2e2b4b; --texto:#ecebf7; --suave:#a3a1c0; --ok:#4cc58d; --okbg:#163325;
+  --suave-bg:#1c1a33; --trilho:#2c2950; --hover-borda:#4b4580; --lavanda-hover:#302c55;
+  --apagado:#4a4770; --nota-bg:#3a2f12; --nota-tx:#f3d79a; --codigo-tx:#c9c0ff; --ilu-linha:#6b61b8;
+  --erro:#ff7b8e; --errobg:#3a1a24;
+  color-scheme:dark;
+}
+body,.app,main,nav,.item,.atual,.cfg,.folha{transition:background-color .25s,border-color .25s,color .25s}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--tela);font:16px/1.45 Inter,system-ui,sans-serif;color:var(--texto);-webkit-font-smoothing:antialiased}
@@ -54,7 +67,7 @@ main{padding:18px 22px 110px}
 .rotulo{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
 .ilustra{display:block;margin:10px auto 6px;width:210px;max-width:80%;height:auto}
 .atual h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:8px}
-.barra{height:8px;border-radius:99px;background:#dcd9f6;margin:12px 0 8px;overflow:hidden}
+.barra{height:8px;border-radius:99px;background:var(--trilho);margin:12px 0 8px;overflow:hidden}
 .barra b{display:block;height:100%;background:var(--roxo);border-radius:99px}
 .info{font-size:14px;color:var(--suave)}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:99px;background:var(--roxo);color:#fff;font-weight:600;margin-top:16px}
@@ -73,11 +86,11 @@ main{padding:18px 22px 110px}
 .lista{list-style:none;padding:0;display:grid;gap:10px}
 .secao + .lista{margin-top:12px}
 .item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;background:var(--tela);min-height:72px}
-.item:hover{border-color:#c3bdf0}
+.item:hover{border-color:var(--hover-borda)}
 .item .txt{flex:1}
 .item b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .item .sub{font-size:13px;color:var(--suave)}
-.item .mini{height:5px;border-radius:99px;background:#e9e7f8;margin-top:8px;overflow:hidden}
+.item .mini{height:5px;border-radius:99px;background:var(--trilho);margin-top:8px;overflow:hidden}
 .item .mini i{display:block;height:100%;background:var(--roxo)}
 .item .selo{display:inline-flex;align-items:center;gap:6px;background:var(--okbg);color:var(--ok);font-size:13px;font-weight:600;border-radius:99px;padding:5px 10px;flex:none}
 .item .pill{flex:none;background:var(--roxo);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:7px 14px}
@@ -91,13 +104,13 @@ main{padding:18px 22px 110px}
 
 /* desempenho */
 .grande{display:grid;place-items:center;margin-top:22px}
-.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;background:#f7f6fd;border-radius:var(--raio);padding:14px 8px;text-align:center}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;background:var(--suave-bg);border-radius:var(--raio);padding:14px 8px;text-align:center}
 .numeros small{display:block;font-size:12px;color:var(--suave)}
 .numeros b{font-size:18px}
 .barras{display:grid;gap:12px;margin-top:12px}
 .barras .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
 .barras .l span{color:var(--suave)}
-.barras .t{height:8px;border-radius:99px;background:#e9e7f8;overflow:hidden}
+.barras .t{height:8px;border-radius:99px;background:var(--trilho);overflow:hidden}
 .barras .t i{display:block;height:100%;background:var(--roxo);border-radius:99px}
 
 /* folha de escolher matéria */
@@ -107,7 +120,7 @@ main{padding:18px 22px 110px}
 .folha.on{transform:none}
 .folha .puxador{width:40px;height:5px;border-radius:99px;background:var(--linha);margin:0 auto 14px}
 .folha h3{font-size:20px;margin-bottom:12px}
-.item.sel{border:2px solid var(--roxo);background:#f7f6fd}
+.item.sel{border:2px solid var(--roxo);background:var(--suave-bg)}
 .item.add{border-style:dashed;color:var(--roxo);justify-content:center;min-height:56px;font-weight:600}
 
 /* barra de navegação */
@@ -118,9 +131,9 @@ nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radi
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---- itens sem conteúdo ---- */
-.item.vazio{background:#f7f6fd;cursor:default}
-.item.vazio b{color:#6f6e8c}
-.breve{flex:none;font-size:12px;font-weight:600;color:var(--suave);background:#ecebf4;border-radius:99px;padding:4px 10px}
+.item.vazio{background:var(--suave-bg);cursor:default}
+.item.vazio b{color:var(--suave)}
+.breve{flex:none;font-size:12px;font-weight:600;color:var(--suave);background:var(--trilho);border-radius:99px;padding:4px 10px}
 
 /* ---- cabeçalho de sub-tela (leitura, quiz) ---- */
 .subtopo{display:flex;align-items:center;gap:10px;margin:-4px 0 6px}
@@ -138,7 +151,7 @@ nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radi
 .bloco h2 small{font-size:13px;color:var(--roxo);font-weight:700;flex:none}
 .bloco p{margin:0 0 12px;font-size:17px;line-height:1.6;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .lido{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--suave);border:1.5px solid var(--linha);border-radius:99px;padding:6px 14px 6px 10px;min-height:36px;margin-top:2px;transition:background .2s,color .2s,border-color .2s}
-.lido .circ{width:16px;height:16px;border-radius:50%;border:2px solid #b9b6d6;display:inline-block}
+.lido .circ{width:16px;height:16px;border-radius:50%;border:2px solid var(--apagado);display:inline-block}
 .lido:hover{border-color:var(--roxo);color:var(--roxo)}
 .lido.on{color:var(--ok);background:var(--okbg);border-color:transparent}
 .lido.on:hover{color:var(--ok)}
@@ -155,7 +168,7 @@ nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radi
 .lertopo + .leitura .cap{margin-top:16px}
 
 /* ---- questão ---- */
-.qbarra{height:6px;border-radius:99px;background:#e9e7f8;overflow:hidden;margin-bottom:22px}
+.qbarra{height:6px;border-radius:99px;background:var(--trilho);overflow:hidden;margin-bottom:22px}
 .qbarra b{display:block;height:100%;background:var(--roxo);transition:width .3s}
 .qtag{display:inline-block;font-size:12px;font-weight:600;color:var(--roxo);background:var(--lavanda);border-radius:99px;padding:4px 10px}
 .enun{font-size:19px;font-weight:600;line-height:1.35;margin:12px 0 18px}
@@ -192,9 +205,9 @@ nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radi
 .res .frase{font-weight:600;margin-top:10px}
 
 /* ---- vazio / aviso ---- */
-.vaziobox{background:#f7f6fd;border-radius:var(--raio);padding:22px;text-align:center;color:var(--suave);margin-top:22px}
+.vaziobox{background:var(--suave-bg);border-radius:var(--raio);padding:22px;text-align:center;color:var(--suave);margin-top:22px}
 .vaziobox b{display:block;color:var(--texto);font-size:17px;margin-bottom:6px}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--texto);color:#fff;font-size:14px;border-radius:12px;padding:12px 16px;max-width:min(380px,90vw);text-align:center;transition:.25s;z-index:20;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--texto);color:var(--tela);font-size:14px;border-radius:12px;padding:12px 16px;max-width:min(380px,90vw);text-align:center;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .zerar{display:block;margin:28px auto 0;color:var(--suave);font-size:14px;text-decoration:underline;min-height:44px}
 .app.foco nav{display:none}
@@ -204,7 +217,7 @@ nav button[aria-current=page]::after{content:"";width:5px;height:5px;border-radi
 .navmod .btn{margin-top:0;white-space:nowrap}
 
 /* ---- código ---- */
-code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--lavanda);color:var(--roxo-escuro);border-radius:6px;padding:.1em .38em;white-space:nowrap;font-weight:500}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--lavanda);color:var(--codigo-tx);border-radius:6px;padding:.1em .38em;white-space:nowrap;font-weight:500}
 .codigo{margin:4px 0 14px;background:#1e1b3a;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(35,30,90,.18)}
 .codigo figcaption{display:flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a9a3e6;padding:9px 14px;background:#27234a}
 .codigo figcaption::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff7a90;box-shadow:13px 0 0 #ffd36a,26px 0 0 #5fd39a;margin-right:34px}
@@ -227,7 +240,7 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .tog{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ok)}
 .tog:hover{background:var(--lavanda)}
 .tog svg{width:24px;height:24px}
-.tog .circ{width:22px;height:22px;border-radius:50%;border:2px solid #b9b6d6;display:block}
+.tog .circ{width:22px;height:22px;border-radius:50%;border:2px solid var(--apagado);display:block}
 .tog:hover .circ{border-color:var(--roxo)}
 
 /* ---- sessão dinâmica ---- */
@@ -252,7 +265,7 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 @media (prefers-reduced-motion:reduce){.tog.pop,.tog.pop svg{animation:none}}
 
 /* card "instalar o app" (página inicial) */
-.instalar{display:grid;grid-template-columns:48px 1fr;gap:12px 14px;align-items:center;border:1px solid var(--linha);border-radius:20px;padding:16px;margin-top:18px;background:linear-gradient(135deg,#fff,#f6f5fd)}
+.instalar{display:grid;grid-template-columns:48px 1fr;gap:12px 14px;align-items:center;border:1px solid var(--linha);border-radius:20px;padding:16px;margin-top:18px;background:linear-gradient(135deg,var(--tela),var(--suave-bg))}
 .instalar img{border-radius:12px}
 .instalar .txt b{display:block;font-size:16px}
 .instalar .txt span{font-size:14px;color:var(--suave)}
@@ -260,7 +273,7 @@ code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .instalar .btn{margin-top:0;min-height:44px}
 .instalar .fechar{color:var(--suave);font-size:14px;font-weight:600;padding:10px 14px;min-height:44px;border-radius:99px}
 .instalar .fechar:hover{background:var(--lavanda)}
-.nota{background:#fff6e0;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px;color:#6b4e00}
+.nota{background:var(--nota-bg);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px;color:var(--nota-tx)}
 .passos{padding-left:22px;display:grid;gap:12px;margin:4px 0 6px}
 .passos .ic{display:inline-grid;place-items:center;vertical-align:-4px;color:var(--roxo)}
 @media (min-width:768px){.instalar{grid-template-columns:48px 1fr auto}.instalar .acoes{grid-column:auto}}
@@ -274,22 +287,26 @@ body:has(.app.foco) .toast{bottom:120px}
 .cfg-l .txt{flex:1;min-width:0}
 .cfg-l b{display:block;font-size:15px;font-weight:600}
 .cfg-l span{display:block;font-size:13px;color:var(--suave)}
-.cfg-in{font:inherit;width:140px;max-width:45%;border:1px solid var(--linha);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--texto)}
+.cfg-in{font:inherit;background:var(--tela);width:140px;max-width:45%;border:1px solid var(--linha);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--texto)}
 .cfg-in:focus{outline:2px solid var(--roxo);border-color:var(--roxo)}
 .cfg-bt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;background:var(--lavanda);color:var(--roxo);font-weight:600;font-size:14px;cursor:pointer}
-.cfg-bt:hover{background:#dfdcf8}
+.cfg-bt:hover{background:var(--lavanda-hover)}
 .cfg-bt.perigo{background:var(--errobg);color:var(--erro)}
 .cfg-bt.perigo.conf{background:var(--erro);color:#fff}
-.cfg-amostra{margin:0 16px 14px;padding:12px 14px;background:#f7f6fd;border-radius:12px;font-size:var(--fonte-leitura);line-height:1.6;text-align:justify;hyphens:auto}
-.seg{display:flex;background:#f1f0fb;border-radius:99px;padding:3px}
+.cfg-amostra{margin:0 16px 14px;padding:12px 14px;background:var(--suave-bg);border-radius:12px;font-size:var(--fonte-leitura);line-height:1.6;text-align:justify;hyphens:auto}
+.seg{display:flex;background:var(--suave-bg);border-radius:99px;padding:3px}
 .seg button{min-width:44px;min-height:38px;border-radius:99px;color:var(--suave);font-weight:600}
 .seg .f-p{font-size:13px}.seg .f-m{font-size:16px}.seg .f-g{font-size:19px}
 .seg button[aria-checked=true]{background:var(--tela);color:var(--roxo);box-shadow:0 1px 4px rgba(60,50,140,.15)}
-.sw{flex:none;width:50px;height:30px;border-radius:99px;background:#d6d3ea;position:relative;transition:background .2s}
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--apagado);position:relative;transition:background .2s}
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .sw.on{background:var(--roxo)}
 .sw.on i{transform:translateX(20px)}
 .cfg-sobre{text-align:center;color:var(--suave);font-size:13px;margin:26px 0 0}
+.seg.tema button{min-width:0;padding:0 12px;font-size:14px}
+:root[data-tema=escuro] .codigo{background:#0e0d1d;border:1px solid var(--linha)}
+:root[data-tema=escuro] .codigo figcaption{background:#1a1832}
+:root[data-tema=escuro] .instalar img{box-shadow:0 0 0 1px var(--linha)}
 /* preferências de leitura */
 :root{--fonte-leitura:17px}
 :root[data-fonte=p]{--fonte-leitura:15px}
@@ -310,7 +327,7 @@ nav .longo{display:none}
   main{max-width:860px;margin:0 auto;padding:32px 40px 56px;min-height:100vh;background:var(--tela)}
   nav{top:0;bottom:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:6px;padding:24px 10px;border-top:0;border-right:1px solid var(--linha)}
   nav button{min-height:64px;justify-content:center;padding:6px 2px;border-radius:14px}
-  nav button:hover{background:#f4f3fc}
+  nav button:hover{background:var(--suave-bg)}
   nav button[aria-current=page]{background:var(--lavanda)}
   nav button[aria-current=page]::after{display:none}
   .app.foco{padding-left:0}
@@ -692,13 +709,17 @@ const MATERIAS = [
    ===================================================================== */
 /* ---------- configurações (salvas no navegador) ---------- */
 const CHAVE_CFG = "quequiz:config:v1";
-const CFG_PADRAO = { nome: "Israel", fonte: "m", justificar: true, tipos: { ce: true, multipla: true } };
+const CFG_PADRAO = { nome: "Israel", tema: "auto", fonte: "m", justificar: true, tipos: { ce: true, multipla: true } };
 let C = (() => { try { const c = JSON.parse(localStorage.getItem(CHAVE_CFG)); return c ? { ...CFG_PADRAO, ...c, tipos: { ...CFG_PADRAO.tipos, ...(c.tipos || {}) } } : structuredClone(CFG_PADRAO); } catch { return structuredClone(CFG_PADRAO); } })();
 const salvarCfg = () => { try { localStorage.setItem(CHAVE_CFG, JSON.stringify(C)); } catch {} aplicarCfg(); };
 function aplicarCfg() {
   const r = document.documentElement;
   r.dataset.fonte = C.fonte; r.classList.toggle('semjustificar', !C.justificar);
+  const escuro = C.tema === 'escuro' || (C.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  r.dataset.tema = escuro ? 'escuro' : 'claro';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = escuro ? '#16152a' : '#6553c9';
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (C.tema === 'auto') aplicarCfg(); });
 const CHAVE = "quequiz:progresso:v1";   // progresso salvo no navegador
 
 /* ---------- progresso (começa zerado) ---------- */
@@ -755,7 +776,7 @@ const progressoMateria = materia => {
 /* ---------- peças visuais ---------- */
 const anel = (p, tam = 46, txt = 11) => { const g = tam > 60, r = tam / 2 - (g ? 8 : 6), c = 2 * Math.PI * r, h = tam / 2;
   return `<svg class="anel" width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-label="${p}%">
-    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#e4e1f7" stroke-width="${g ? 12 : 4}"/>
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" style="stroke:var(--trilho)" stroke-width="${g ? 12 : 4}"/>
     <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--roxo)" stroke-width="${g ? 12 : 4}" stroke-linecap="round"
       stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 ${h} ${h})"/>
     <text x="${h}" y="${h + txt * .36}" text-anchor="middle" font-size="${txt}" font-weight="700" fill="var(--roxo)" font-family="Inter,sans-serif">${p}%</text></svg>`; };
@@ -782,16 +803,16 @@ function listaModulos(acao, sub, lado, extra = () => '', fora = () => '') {
   return (h + '</ul>').replace('<ul class="lista"></ul>', '');
 }
 
-const ilustracao = `<svg class="ilustra" viewBox="0 0 220 130" fill="none" stroke="#6553c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <ellipse cx="110" cy="118" rx="88" ry="7" fill="#dcd9f6" stroke="none"/>
-  <path d="M110 40c-18-9-42-10-62-5v72c20-5 44-4 62 5 18-9 42-10 62-5V35c-20-5-44-4-62 5z" fill="#fff"/>
+const ilustracao = `<svg class="ilustra" viewBox="0 0 220 130" fill="none" style="stroke:var(--roxo)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse cx="110" cy="118" rx="88" ry="7" style="fill:var(--trilho)" stroke="none"/>
+  <path d="M110 40c-18-9-42-10-62-5v72c20-5 44-4 62 5 18-9 42-10 62-5V35c-20-5-44-4-62 5z" style="fill:var(--tela)"/>
   <path d="M110 40v72"/>
-  <path d="M62 52c11-2 24-1 36 3M62 64c11-2 24-1 36 3M62 76c11-2 24-1 30 2" stroke="#b7b0ea"/>
+  <path d="M62 52c11-2 24-1 36 3M62 64c11-2 24-1 36 3M62 76c11-2 24-1 30 2" style="stroke:var(--ilu-linha)"/>
   <path d="M128 58l-8 9 8 9M150 58l8 9-8 9M143 55l-8 24" stroke-width="2.4"/>
-  <path d="M30 34l3-9 3 9 9 3-9 3-3 9-3-9-9-3z" fill="#ecebfb"/>
-  <path d="M186 22l2-6 2 6 6 2-6 2-2 6-2-6-6-2z" fill="#ecebfb"/>
-  <rect x="166" y="80" width="34" height="24" rx="4" fill="#ecebfb"/><path d="M172 88h14M172 96h20" stroke="#b7b0ea"/>
-  <path d="M18 70c8-6 14 4 22-2" stroke="#b7b0ea"/>
+  <path d="M30 34l3-9 3 9 9 3-9 3-3 9-3-9-9-3z" style="fill:var(--lavanda)"/>
+  <path d="M186 22l2-6 2 6 6 2-6 2-2 6-2-6-6-2z" style="fill:var(--lavanda)"/>
+  <rect x="166" y="80" width="34" height="24" rx="4" style="fill:var(--lavanda)"/><path d="M172 88h14M172 96h20" style="stroke:var(--ilu-linha)"/>
+  <path d="M18 70c8-6 14 4 22-2" style="stroke:var(--ilu-linha)"/>
 </svg>`;
 
 function aviso(txt) {
@@ -1129,6 +1150,8 @@ function config() {
   return `<div class="titulo"><h1>Configurações</h1><p>Ajuste o QueQuiz do seu jeito.</p></div>
     <h3 class="cfg-h">Perfil</h3>
     <div class="cfg">${linha('Seu nome', 'Aparece na saudação da tela inicial.', `<input id="cfgnome" class="cfg-in" maxlength="30" value="${esc(C.nome)}" placeholder="Seu nome" autocomplete="given-name">`)}</div>
+    <h3 class="cfg-h">Aparência</h3>
+    <div class="cfg">${linha('Tema', 'Automático segue o tema do aparelho.', `<div class="seg tema" role="radiogroup" aria-label="Tema">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Auto']].map(([v, n]) => `<button role="radio" aria-checked="${C.tema === v}" data-tema-op="${v}">${n}</button>`).join('')}</div>`)}</div>
     <h3 class="cfg-h">Leitura</h3>
     <div class="cfg">
       ${linha('Tamanho do texto', '', `<div class="seg" role="radiogroup" aria-label="Tamanho do texto">${tam.map(([v, n]) => `<button role="radio" aria-checked="${C.fonte === v}" data-fonte="${v}" aria-label="${n}" class="f-${v}">Aa</button>`).join('')}</div>`)}
@@ -1153,6 +1176,7 @@ function config() {
 function ligarConfig() {
   const n = $('#cfgnome'); if (!n) return;
   n.oninput = () => { C.nome = n.value; salvarCfg(); };
+  document.querySelectorAll('[data-tema-op]').forEach(b => b.onclick = () => { C.tema = b.dataset.temaOp; salvarCfg(); render(); });
   document.querySelectorAll('.seg [data-fonte]').forEach(b => b.onclick = () => { C.fonte = b.dataset.fonte; salvarCfg(); render(); });
   $('#cfgjust').onclick = () => { C.justificar = !C.justificar; salvarCfg(); render(); };
   const tipo = (k, outro) => () => {
